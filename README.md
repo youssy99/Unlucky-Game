@@ -167,7 +167,7 @@
 | idUser   | INTEGER | NOT NULL, FOREIGN KEY(User.idUsers) |
 | dateTime | TEXT    | NOT NULL                            |
 
-### GameCards
+### GameCard
 
 | Column     | Type    | Constraints                        |
 | ---------- | ------- | ---------------------------------- |
