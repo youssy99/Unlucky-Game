@@ -1,0 +1,23 @@
+//////////////////////////////////////////////// GET REQUEST ///////////////////////////////////////////////////////////////////////
+
+### Get all cards
+GET http://localhost:3001/api/cards
+
+### Get random card
+GET http://localhost:3001/api/cards/random
+
+### Get all games by user id
+GET http://localhost:3001/api/games/user/1
+
+### Get all games by game id
+GET http://localhost:3001/api/games/1
+
+//////////////////////////////////////////////// POST REQUEST //////////////////////////////////////////////////////////////////////
+### Create a new game
+POST http://localhost:3001/api/games
+Content-Type: application/json
+
+{
+  "idUser": 1,
+  "dateTime": "2023-10-01T12:00:00Z"
+}

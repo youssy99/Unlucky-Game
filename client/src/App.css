@@ -1,42 +1,219 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+body {
+  background: #1e1e1e;
+  overflow: hidden;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
+.bottoneLogin{
+  background-color: #0b1a3b;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: bold;
+  width: 150px;
 }
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
+.bottoneLogin + ul{
+  background-color: #a6e1fa !important; /* o un colore che stacca bene dal resto */
+  color: black; /* opzionale, se serve contrasto con il testo */
 }
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.btn.show {
+  background-color: #a6e1fa !important; /* o un colore che stacca bene dal resto */
+  color: black; /* opzionale, se serve contrasto con il testo */
+}
+.dropdown-toggle::after {
+  display: none !important;
+}
+.bottoneLogin:hover {
+  background-color: #a6e1fa !important; /* o un colore che stacca bene dal resto */
+  color: black; /* opzionale, se serve contrasto con il testo */
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
+.bottoniIniziali {
+  min-width: 30%;
+  min-height: 10%;
+  border-radius: 40px;
+  margin: "8px 0";
+  font-size: 50px;
+  font-weight: bold; 
+  background-color: #0b1a3b;
+  border-color: #0a2472;
+  color: white;
+}
+
+.bottoniIniziali:hover {
+  background-color: #0a2472 !important; /* o un colore che stacca bene dal resto */
+  color: white; /* opzionale, se serve contrasto con il testo */
+  border-color: white;
+}
+
+
+
+td {
+	text-align: center;
+}
+
+.table {
+	width: 90%;
+	margin: auto;
+}
+
+.table th{
+	text-align: center;
+	background-color:white;
+	color:black
+}
+
+.table tr{
+	background-color: grey;
+}
+
+.intern{
+	width: 80%;
+	margin: auto;
+}
+
+.intern th{
+	text-align: center;
+	background-color:#33658A;
+	color: white;
+}
+
+.intern tr{
+	background-color: #86BBD8;
+	margin-right: 10px;
+}
+
+.formButton-container {
+	display: flex;
+	justify-content: center; /* centra i bottoni */
+	gap: 20px; /* distanza tra i bottoni */
+	margin-top: 20px; /* opzionale: spazio sopra */
+}
+
+.formButton{
+	width: 40%;
+}
+
+.dropdown-menu {
+    min-width:118px;
+}
+.play {
+	min-width: 20px;
+	max-width: 200px;
+	min-height: 10px;
+	max-height: 90px;
+	font-size: 50px;
+}
+
+.login {
+	min-width: 20px;
+	max-width: 200px;
+	min-height: 10px;
+	max-height: 90px;
+	font-size: 50px;
+	background-color: red;
+}
+
+.helpUs {
+	min-width: 20px;
+	max-width: 200px;
+	min-height: 10px;
+	max-height: 90px;
+	font-size: 25px;
+	color: white;
+	background-color: rgb(255, 187, 0);
+}
+
+
+
+.pictureTable th {
+	background-color: #219ebc; /* sfondo header */
+	color: #ffb703; /* colore del testo */
+	text-align: center;
+	width: 25%;
+}
+
+
+.pictureTable.table-striped>tbody>tr:nth-child(odd)>td{
+	background-color: #a2d2ff;
+	text-align: center;
   }
-  to {
-    transform: rotate(360deg);
-  }
+
+
+	.large-card {
+		min-width: 100%;
+	}
+.add-Captions {
+	background-color: #DB5461 !important;
+	color: white;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.add-Picture {
+	background-color: #219ebc !important;
+	color: white;
 }
 
+.actions {
+	background-color: #219ebc !important;
+	color: white;
+}
+
+
+/* Carte */
 .card {
-  padding: 2em;
+  width: 300px;
+  height: 450px;
+  background-color: #0d0d0d;
+  color: #ffcc00;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
 }
 
-.read-the-docs {
-  color: #888;
+.title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  text-align: center;
+  margin-top: 10px;
+  line-height: 1.3;
 }
+
+.icon {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 30px 0;
+  min-height: 130px;
+}
+
+.meter {
+  background-color: #ffcc00;
+  color: #0d0d0d;
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  top:0;
+}
+
+.meter-label {
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.meter-value {
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+
+  

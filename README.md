@@ -58,6 +58,40 @@
      ...
    ]
   ```
+- GET `api/cards/random`
+  - Description: On success, returns an array of 3 random cards in JSON format (see below). Otherwise, returns an error message.
+  - Request body: None
+  - Response codes:
+
+    - `200 Ok`
+      - Successful response with an array of cards.
+    - `500 Internal server error`
+      - Generic server error.
+
+  - Response body:
+
+  ```
+   [
+     {
+       "idCard": 1,
+       "text": "Bad situation example",
+       "imageUrl":"https://cdn.unluckygame.com/images/slipped-on-a-banana-peel.png",
+       "miseryIndex: 17"
+     },
+     {
+       "idCard": 3,
+       "text": "Bad situation example 3",
+       "imageUrl":"https://cdn.unluckygame.com/images/lost-your-phone.png",
+       "miseryIndex: 2"
+     },
+     {
+       "idCard": 8,
+       "text": "Bad situation example 8",
+       "imageUrl":"https://cdn.unluckygame.com/images/intoxication.png",
+       "miseryIndex: 90"
+     },
+   ]
+  ```
 
 - GET `/api/games/user/<idUser>`
 

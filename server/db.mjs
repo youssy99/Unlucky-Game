@@ -33,6 +33,20 @@ export function allCards() {
   });
 }
 
+// Get 3 random cards
+export function getRandomCards() {
+  return new Promise((resolve, reject) => {
+    const sql = "SELECT * FROM Card ORDER BY RANDOM() LIMIT 3";
+    db.all(sql, [], (err, rows) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      resolve(rows);
+    });
+  });
+}
+
 // Get all games
 export function allGames() {
   return new Promise((resolve, reject) => {
@@ -46,11 +60,11 @@ export function allGames() {
   });
 }
 
-// Get a game by ID
-export function gameById(id) {
+// Get all games by user ID
+export function allGamesByUserId(userId) {
   return new Promise((resolve, reject) => {
-    const sql = "SELECT * FROM GameCard WHERE ID=?";
-    db.all(sql, [id], (err, rows) => {
+    const sql = "SELECT * FROM Game WHERE idUser=?";
+    db.all(sql, [userId], (err, rows) => {
       if (err) {
         reject(err);
       }
@@ -59,19 +73,17 @@ export function gameById(id) {
   });
 }
 
-
-
-// Get 3 random cards
-export function getRandomCards() {
+// Get a game by ID
+export function gameById(gameId) {
   return new Promise((resolve, reject) => {
-    const sql = "SELECT * FROM Card ORDER BY RANDOM() LIMIT 3";
-    db.get(sql, [], (err, row) => {
+    const sql = "SELECT * FROM GameCard WHERE idGame=?";
+    db.all(sql, [gameId], (err, rows) => {
       if (err) {
         reject(err);
-        return;
       }
-      resolve(row);
+      resolve(rows);
     });
   });
 }
+
 
