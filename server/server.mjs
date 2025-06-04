@@ -2,6 +2,7 @@
 import express, {json} from 'express';
 import { check, validationResult } from 'express-validator';
 import morgan from 'morgan';
+import cors from 'cors';
 import { allCards, getRandomCards, allGamesByUserId, gameById, addGame } from './db.mjs';
 
 // init
@@ -10,7 +11,17 @@ const PORT = 3001;
 
 // middleware
 app.use(json());
+app.use(express.static('public'));
 app.use(morgan('dev'));
+// set up e abilitazione di CORS
+const corsOptions = {
+  origin: 'http://localhost:5173',
+  optionsSuccessStatus: 200
+}
+//un applicazione web di default accetta richieste e risposte solo dallo stesso dominio
+//usiamo cors per abilitare le cross origin request e permettere la comunicazione tra localhost:3001 e localhost:5173
+app.use(cors(corsOptions));
+
 
 /* ROUTE */
 
