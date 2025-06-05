@@ -1,25 +1,42 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Row } from 'react-bootstrap';
+import { Container, Row, Col, Button, Stack } from 'react-bootstrap';
 import StuffCard from './StuffCard';
 import API from '../API.mjs';
-function GameContent (){
-  const [cards, setCards] = useState([]);
+function GameContent (props){
+  const cards  = props.cards;
+  const [guessCard, setGuessCard] = useState(null);
+  const usedCards = cards.map(c => c.id);
   useEffect(() => {
-    const getCards = async () => {
-      const cards= await API.getRandomCards();
-      console.log(cards);
-      setCards(cards);
-    }
-    getCards();
-  }, []);
+    const getCard = async () => {
+      let card;
+      card = await API.getRandomCard(usedCards);
+      setGuessCard(card);
+    };
+    getCard();
+  }, [cards]);
+  console.log("GuessCard:", guessCard);
   return (
-    <Container className="d-flex justify-content-center align-items-center min-vh-100">
-      <Row className="g-5">
-        {cards.map((card, index) => (
-          <StuffCard key={index} card={card} />
+    <>
+      {guessCard && (
+        <Stack direction='horizontal' className="align-items-center justify-content-center my-1">
+          <StuffCard index={-1} card={guessCard} />
+        </Stack>
+      )}
+
+      <Stack
+        direction="horizontal"
+        gap={3}
+        className="align-items-center justify-content-center my-3 mt-5"
+      >
+        <Button className="addCard">Put here</Button>
+        {cards && cards.map((card, index) => (
+          <React.Fragment key={index}>
+            <StuffCard index={index} card={card} />
+            <Button className="addCard"> Put here </Button>
+          </React.Fragment>
         ))}
-      </Row>
-    </Container>
+      </Stack>
+    </>
   );
 };
 

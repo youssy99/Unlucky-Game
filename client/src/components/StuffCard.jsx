@@ -1,9 +1,9 @@
-import { Button, Image, Col, Card } from "react-bootstrap";
+import { Button, Image, Col, Card, Container } from "react-bootstrap";
 import {Link} from "react-router";
 import { useState, useEffect } from "react";
-import tryIcon from "./try.png"; // Assuming you have a local image for the try icon
-import learnIcon from "./learn.png"; // Assuming you have a local image for the learn icon
-import controllerIcon from "./controller.png"; // Assuming you have a local image for the controller icon
+import controllerIcon from "../assets/controller.png"; // Assuming you have a local image for the controller icon
+import tryIcon from "../assets/try.png"; // Assuming you have a local image for the try icon
+import learnIcon from "../assets/learn.png"; // Assuming you have a local image for the learn icon
 const StuffCard = (props) => {
   const [status,setStatus] = useState(true);
   const card = props.card;
@@ -19,8 +19,8 @@ const StuffCard = (props) => {
     }
   }, [card]);
   const index = props.index;
+  console.log("Carta:", card);
   return (
-    <Col key={index} xs={12} md={4} >
         <Card className="my-card p-0 border-0">
           <Card.Body className="text-cente">
             <Card.Title className="title">{card.text}</Card.Title>
@@ -30,31 +30,30 @@ const StuffCard = (props) => {
               height={60}
               className="icon mt-5 mx-auto"
             />
-            
-              {status && (
-                <>
+
+            {status && (
+              <>
                 <Card.Body className="meter ">
                   <Card.Text className="meter-label">SHIT-O-METRO</Card.Text>
                   <Card.Text className="meter-value">
                     {card.miseryIndex}
                   </Card.Text>
-                  </Card.Body>
-                </>
-              )}
-              {!status && (
-                <>
+                </Card.Body>
+              </>
+            )}
+            {!status && (
+              <>
                 <Card.Body className="meter d-flex justify-content-center align-items-center">
                   <Link className="no-underline text-dark" to={"/games"}>
                     <Card.Text className="meter-value">
                       {card.miseryIndex}
                     </Card.Text>
                   </Link>
-                  </Card.Body>
-                </>
-              )}
+                </Card.Body>
+              </>
+            )}
           </Card.Body>
         </Card>
-    </Col>
   );
 };
 

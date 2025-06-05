@@ -3,7 +3,7 @@ import express, {json} from 'express';
 import { check, validationResult } from 'express-validator';
 import morgan from 'morgan';
 import cors from 'cors';
-import { allCards, getRandomCards, allGamesByUserId, gameById, addGame } from './db.mjs';
+import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame } from './db.mjs';
 
 // init
 const app = express();
@@ -32,13 +32,28 @@ app.get('/api/cards', (req, res) => {
 );
 
 
-// GET /api/cards/random
-app.get('/api/cards/random', (req, res) => {
+// GET /api/cards/random3Cards
+app.get('/api/cards/random3Cards', (req, res) => {
     getRandomCards()
         .then(cards => res.json(cards))
         .catch(() => res.status(500).end());
 }
 );
+
+// GET /api/cards/random
+app.get("/api/cards/random", (req, res) => {
+  // Leggi la query string 'exclude', che conterrà gli ID separati da virgola
+  let excludeIds = [];
+  if (req.query.exclude) {
+    excludeIds = req.query.exclude
+      .split(",")
+      .map((id) => parseInt(id, 10))
+      .filter((id) => !isNaN(id));
+  }
+  getRandomCard(excludeIds)
+    .then(card => res.json(card))
+    .catch(() => res.status(500).end());
+});
 
 // GET /api/games/user/:idUser
 app.get('/api/games/user/:idUser', (req, res) => {

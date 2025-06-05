@@ -33,6 +33,27 @@ export function allCards() {
   });
 }
 
+// Get 1 random card
+export function getRandomCard(excludeIds = []) {
+  return new Promise((resolve, reject) => {
+    let sql;
+    let params = [];
+    if (excludeIds.length > 0) {
+      const placeholders = excludeIds.map(() => "?").join(",");
+      sql = `SELECT * FROM Card WHERE idCard NOT IN (${placeholders}) ORDER BY RANDOM() LIMIT 1`;
+      params = excludeIds;
+    } else {
+      sql = `SELECT * FROM Card ORDER BY RANDOM() LIMIT 1`;
+    }
+    db.get(sql, params, (err, rows) => {
+      if (err) {
+        reject(err);
+      }
+      resolve(rows);
+    });
+  });
+}
+
 // Get 3 random cards
 export function getRandomCards() {
   return new Promise((resolve, reject) => {

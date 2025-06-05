@@ -1,7 +1,7 @@
-import { Container, Row } from "react-bootstrap";
-import controllerIcon from "./controller.png"; // Assuming you have a local image for the controller icon
-import tryIcon from "./try.png"; // Assuming you have a local image for the try icon
-import learnIcon from "./learn.png"; // Assuming you have a local image for the learn icon
+import { Stack } from "react-bootstrap";
+import controllerIcon from "../assets/controller.png"; // Assuming you have a local image for the controller icon
+import tryIcon from "../assets/try.png"; // Assuming you have a local image for the try icon
+import learnIcon from "../assets/learn.png"; // Assuming you have a local image for the learn icon
 import StuffCard from "./StuffCard";
 
 const cardsData = [
@@ -23,13 +23,15 @@ const cardsData = [
 ];
 const MainContent = () => {
   return (
-    <Container className="d-flex justify-content-center align-items-center min-vh-100">
-      <Row className="g-5">
-        {cardsData.map((card, index) => (
-          <StuffCard key={index} card={card} />
-        ))}
-      </Row>
-    </Container>
+    <Stack
+    direction="horizontal"
+    gap={5}
+    className="align-items-center justify-content-center min-vh-100"
+  >
+    {cardsData.map((card, index) => (
+        <StuffCard index={index} card={card} />
+    ))}
+  </Stack>
   );    
 };
 

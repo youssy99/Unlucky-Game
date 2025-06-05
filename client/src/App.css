@@ -139,7 +139,7 @@ td {
 /* Carte */
 .my-card {
   width: 300px;
-  height: 450px;
+  height: 420px;
   background-color: #0d0d0d;
   color: #ffcc00;
   border-radius: 20px;
@@ -212,5 +212,19 @@ td {
   text-decoration: none !important;
 }
 
+.addCard {
+  min-width: 40px;
+  min-height: 30%;
+  background-color: #ffcc00;
+  color: #0d0d0d;
+  border: none;
+}
+
+.addCard:hover {
+  background-color: white;
+  color: #0d0d0d;
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(247, 114, 5, 0.947);
+}
 
   
