@@ -18,8 +18,6 @@ const StuffCard = (props) => {
       setStatus(true);
     }
   }, [card]);
-  const index = props.index;
-  console.log("Carta:", card);
   return (
         <Card className="my-card p-0 border-0">
           <Card.Body className="text-cente">

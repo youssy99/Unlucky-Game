@@ -1,0 +1,22 @@
+import { Stack } from "react-bootstrap";
+
+function HeaderComponent(props) {
+  return (
+    <Stack
+      direction="vertical"
+      className="align-items-center justify-content-center text-light mb-0"
+    >
+      {props.won && (
+        <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
+          You have won!!!
+        </h1>
+      )}
+      {!props.won && (
+        <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
+          Round {props.round}
+        </h1>
+      )}
+    </Stack>
+  );
+}
+export default HeaderComponent;

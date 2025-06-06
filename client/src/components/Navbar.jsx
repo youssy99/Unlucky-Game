@@ -1,5 +1,5 @@
 import Image from 'react-bootstrap/Image';
-const Navbar = (props) => (
+const Navbar = () => (
   <header>
   <nav className="navbar navbar-dark">
       <div className="container-fluid">

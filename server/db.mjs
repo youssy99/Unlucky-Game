@@ -16,7 +16,6 @@ export function addGame(game) {
     if (err) {
       return console.error("Error during insertion:", err.message);
     }
-    console.log(`Game inserted correctly with ID: ${this.lastID}`);
   });
 }
 
@@ -45,11 +44,11 @@ export function getRandomCard(excludeIds = []) {
     } else {
       sql = `SELECT * FROM Card ORDER BY RANDOM() LIMIT 1`;
     }
-    db.get(sql, params, (err, rows) => {
+    db.get(sql, params, (err, row) => {
       if (err) {
         reject(err);
       }
-      resolve(rows);
+      resolve(row);
     });
   });
 }
@@ -57,13 +56,13 @@ export function getRandomCard(excludeIds = []) {
 // Get 3 random cards
 export function getRandomCards() {
   return new Promise((resolve, reject) => {
-    const sql = "SELECT * FROM Card ORDER BY RANDOM() LIMIT 3";
-    db.all(sql, [], (err, rows) => {
+    let sql;
+      sql = `SELECT * FROM Card ORDER BY RANDOM() LIMIT 3`;
+    db.all(sql, [], (err, row) => {
       if (err) {
         reject(err);
-        return;
       }
-      resolve(rows);
+      resolve(row);
     });
   });
 }
