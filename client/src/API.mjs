@@ -50,9 +50,29 @@ const getGamesByUserId = async (userId) => {
     throw new Error("Internal server error");
 }
 
+const login = async (credentials) => {
+    const response = await fetch(`${SERVER_URL}/api/sessions`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: 'include',
+        body: JSON.stringify(credentials),
+    });
+
+    if (response.ok) {
+      const user = await response.json();
+      return user;
+    }else{
+      const errorDetails = await response.text();
+      throw errorDetails;
+    }
+}
+
 const API = {
     getRandomCards,
     getRandomCard,
-    getGamesByUserId
+    getGamesByUserId,
+    login
 };
 export default API;

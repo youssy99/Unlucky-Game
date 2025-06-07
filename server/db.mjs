@@ -1,4 +1,5 @@
 import sqlite from "sqlite3";
+import crypto from "crypto";
 const db = new sqlite.Database(
   "db.sqlite", // DB filename
   (err) => {
@@ -105,5 +106,41 @@ export function gameById(gameId) {
     });
   });
 }
+
+// Get user by username and password
+export function getUserByUsername(username, password) {
+  return new Promise((resolve, reject) => {
+    const sql = "SELECT * FROM User WHERE username=?";
+    db.get(sql, [username], (err, row) => {
+      if (err) {
+        reject(err);
+      }
+      else if (row === undefined) {
+        resolve(false); // User not found
+      }
+      else {
+        const user = {
+          idUser: row.idUser,
+          username: row.username
+        };
+        // Hash the password
+        crypto.scrypt(password, row.salt, 32, function(err, hashedPassword) {
+          if (err) {
+            reject(err);
+          } else {
+            if (!crypto.timingSafeEqual(Buffer.from(row.hash, 'hex'), hashedPassword)) {
+              resolve(false); // Password does not match
+            }
+            else {
+              resolve(user); // User found and password matches
+            }
+          }
+        }
+        );
+      }
+    });
+  });
+}
+
 
 

@@ -12,9 +12,15 @@ function HeaderComponent(props) {
         </h1>
       )}
       {!props.won && (
-        <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
+        <>
+          {props.round === 7 ? (
+          <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
+            You have lost!
+          </h1>
+        ):(<h1 className="fw-bold" style={{ color: "#ffcc00" }}>
           Round {props.round}
-        </h1>
+        </h1>) }
+        </>
       )}
     </Stack>
   );

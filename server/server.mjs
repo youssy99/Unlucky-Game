@@ -3,7 +3,10 @@ import express, {json} from 'express';
 import { check, validationResult } from 'express-validator';
 import morgan from 'morgan';
 import cors from 'cors';
-import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame } from './db.mjs';
+import passport from 'passport';
+import LocalStrategy from 'passport-local';
+import session from 'express-session';
+import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame, getUserByUsername } from './db.mjs';
 
 // init
 const app = express();
@@ -16,11 +19,37 @@ app.use(morgan('dev'));
 // set up e abilitazione di CORS
 const corsOptions = {
   origin: 'http://localhost:5173',
-  optionsSuccessStatus: 200
+  optionsSuccessStatus: 200,
+  credentials: true, // permette l'invio di cookie e credenziali
 }
 //un applicazione web di default accetta richieste e risposte solo dallo stesso dominio
 //usiamo cors per abilitare le cross origin request e permettere la comunicazione tra localhost:3001 e localhost:5173
 app.use(cors(corsOptions));
+
+passport.use(new LocalStrategy(async function verify(username, password, cb){
+  const user = await getUserByUsername(username, password);
+  if (!user) {
+    return cb(null, false, { message: 'Incorrect username or password.' });
+  }
+  return cb(null, user);
+}));
+
+passport.serializeUser(function(user, cb) {
+  cb(null, user);
+}
+);
+
+passport.deserializeUser(function(user, cb) {
+  cb(null, user);
+}
+);
+
+app.use(session({
+  secret: "shh! it's a secret",
+  resave: false,
+  saveUninitialized: false,
+}));
+app.use(passport.authenticate('session'));
 
 
 /* ROUTE */
@@ -88,6 +117,14 @@ app.post('/api/games', [
       res.status(503).json({error: 'Impossible to create a new game.'});
     }
 });
+
+
+app.post('/api/sessions', passport.authenticate('local'), function(req, res) {
+    // Se l'autenticazione ha successo, restituisci le informazioni dell'utente
+    return res.status(201).json(req.user);
+}
+);
+
 
 // far partire il server
 app.listen(PORT, () => {

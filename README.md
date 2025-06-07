@@ -22,7 +22,7 @@
 - Route `/games/howToPlay`
   - Page content: Instructions page explaining how to play the game
   - Purpose: Displays the game rules to help users understand the game.
-- Route `/login`
+- Route `/session`
   - Page content: Login page containing the login form
   - Purpose: Allows users to enter their credentials and authenticate to access their account.
 - Route `/profile`
@@ -225,5 +225,5 @@
 
 ## Users Credentials
 
-- username, password (plus any other requested info)
-- username, password (plus any other requested info)
+- StuffHappen00, password00 (plus any other requested info)
+- Youssy99, password00 (plus any other requested info)

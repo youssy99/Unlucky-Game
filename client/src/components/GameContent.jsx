@@ -85,7 +85,6 @@ function GameContent (){
     setRound((prevRound) => prevRound + 1);
     if(round === 6) {
       setButtonDisabled(false);
-      alert("Game Over! You have completed 6 rounds.");
     }
 }
 useEffect(() => {
@@ -97,6 +96,7 @@ useEffect(() => {
   return (
     <>
       {won && <HeaderComponent round={round} won={won} />}
+      {!won && round===7 && <HeaderComponent round={round} won={won} />}
       {buttonDisabled && <HeaderComponent round={round} won={won} />}
       {guessCard && buttonDisabled && (
         <Stack

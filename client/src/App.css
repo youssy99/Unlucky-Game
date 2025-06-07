@@ -16,18 +16,8 @@ body {
   cursor: pointer;
   font-size: 20px;
   font-weight: bold;
-  width: 150px;
-}
-.bottoneLogin + ul{
-  background-color: #ffcc00 !important; /* o un colore che stacca bene dal resto */
-  color: black; /* opzionale, se serve contrasto con il testo */
-}
-.btn.show {
-  background-color: #ffcc00 !important; /* o un colore che stacca bene dal resto */
-  color: black; /* opzionale, se serve contrasto con il testo */
-}
-.dropdown-toggle::after {
-  display: none !important;
+  width: 10%;
+  height: 10%;
 }
 .bottoneLogin:hover {
   background-color: #ffcc00 !important; /* o un colore che stacca bene dal resto */
