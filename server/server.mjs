@@ -51,6 +51,12 @@ app.use(session({
 }));
 app.use(passport.authenticate('session'));
 
+const isLoggedIn = (req, res, next) => {
+  if (req.isAuthenticated()) {
+    return next();
+  }
+  res.status(401).json({error: 'Unauthorized'});
+}
 
 /* ROUTE */
 
@@ -79,7 +85,7 @@ app.post("/api/cards/random", (req, res) => {
 });
 
 // GET /api/games/user/:idUser
-app.get('/api/games/user/:idUser', (req, res) => {
+app.get('/api/games/user/:idUser',isLoggedIn, (req, res) => {
     const userId = req.params.userId;
     allGamesByUserId(userId)
         .then(games => res.json(games))
@@ -97,7 +103,7 @@ app.get('/api/games/:idGame', (req, res) => {
 );
 
 // Add a game
-app.post('/api/games', [
+app.post('/api/games',isLoggedIn, [
     check('idUser').notEmpty(),
     check('dateTime').notEmpty()
   ], 
@@ -122,6 +128,27 @@ app.post('/api/games', [
 app.post('/api/sessions', passport.authenticate('local'), function(req, res) {
     // Se l'autenticazione ha successo, restituisci le informazioni dell'utente
     return res.status(201).json(req.user);
+}
+);
+
+app.get('/api/sessions/current', (req, res) => {
+    // Controlla se l'utente è autenticato
+    if (req.isAuthenticated()) {
+        // Se sì, restituisci le informazioni dell'utente
+        return res.status(200).json(req.user);
+    } else {
+        // Altrimenti, restituisci un errore 401 Unauthorized
+        return res.status(401).json({error: 'Unauthorized'});
+    }
+}
+);
+
+// DELETE /api/sessions/current
+app.delete('/api/sessions/current', (req, res) => {
+    // Close the session and log out the user
+    req.logout(() => {
+      res.end();
+    });
 }
 );
 

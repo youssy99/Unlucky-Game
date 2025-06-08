@@ -9,16 +9,19 @@ const cardsData = [
     text: "Start a new game",
     imageUrl: controllerIcon,
     miseryIndex: "Play",
+    URL: "/login",
   },
   {
     text: "Play a demo game",
     imageUrl: tryIcon,
     miseryIndex: "Play",
+    URL: "/games/demo",
   },
   {
     text: "Learn how to play",
     imageUrl: learnIcon,
     miseryIndex: "Learn",
+    URL: "/games/howToPlay",
   },
 ];
 const MainContent = () => {

@@ -69,10 +69,42 @@ const login = async (credentials) => {
     }
 }
 
+const getUserInfo = async () => {
+  try {
+    const response = await fetch(`${SERVER_URL}/api/sessions/current`, {
+      credentials: "include",
+    });
+
+    if (response.ok) {
+      const user = await response.json();
+      return user;
+    } else if (response.status === 401) {
+      return user.message;
+    } else {
+      const err = await response.json();
+      throw new Error(err.message || "Unknown error");
+    }
+  } catch (error) {
+    throw new Error("Failed to parse user information");
+  }
+};
+
+const logout = async () => {
+    const response = await fetch(`${SERVER_URL}/api/sessions/current`, {
+        method: "DELETE",
+        credentials: 'include',
+    });
+    if (response.ok) {
+      return null;
+    }
+}
+
 const API = {
     getRandomCards,
     getRandomCard,
     getGamesByUserId,
-    login
+    login,
+    getUserInfo,
+    logout
 };
 export default API;

@@ -1,6 +1,6 @@
 import { useActionState, useState, useEffect } from "react";
 import { Form, Button, Alert, Container } from "react-bootstrap";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate } from "react-router";
 import { Link } from "react-router";
 
 function LoginForm(props) {
@@ -100,4 +100,16 @@ function LoginForm(props) {
   );
 }
 
-export { LoginForm };
+function LogoutButton(props) {
+  return (
+    <Button
+      className="bottoneLogin bg-gradient"
+      href="#"
+      onClick={props.handleLogout}
+    >
+      Logout {props.user.username}
+    </Button>
+  );
+}
+
+export { LoginForm, LogoutButton };

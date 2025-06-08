@@ -4,9 +4,10 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./components/Navbar";
 import MainContent from "./components/MainContent";
 import {LoginForm} from "./components/AuthComponent";
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router";
+
 import "./App.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import API from "./API.mjs";
 import GameContent from "./components/GameContent";
 
@@ -15,6 +16,24 @@ function App() {
   const [loginPage, setLoginPage] = useState(false);
   const [user, setUser] = useState(null);
   const [message, setMessage] = useState("");
+
+  // Check if the user is logged in when the app loads
+  useEffect(() => {
+    const checkAuth= async () => {
+      try {
+        const user = await API.getUserInfo();
+        if (user) {
+          setLoggedIn(true);
+          setUser(user);
+        }
+      } catch (err) {
+        setLoggedIn(false);
+        setUser(null);
+      }
+    };
+    checkAuth();
+  }
+  , []);
 
   const handleLogin= async (credentials) => {
     try {
@@ -29,12 +48,19 @@ function App() {
       setUser(null);
     }
   }
+
+  const handleLogout = async () => {
+    await API.logout();
+    setLoggedIn(false);
+    setUser(null);
+    setMessage('');
+  }
   return (
     <>
-      <Navbar user={user} loginPage={loginPage}/>
+      <Navbar user={user} loginPage={loginPage} handleLogout={handleLogout}/>
       <Routes>
-        <Route path="/" element={<><MainContent/></>} />
-        <Route path="/login" element={<LoginForm handleLogin={handleLogin} message={message} setMessage={setMessage} loginPage={loginPage} setLoginPage={setLoginPage}/>} />
+        <Route path="/" element={<MainContent/>} />
+        <Route path="/login" element={loggedIn ?  <Navigate to='/games'/> : <LoginForm handleLogin={handleLogin} message={message} setMessage={setMessage} loginPage={loginPage} setLoginPage={setLoginPage}/>} />
         <Route path="/games" element={<GameContent/>}></Route>
         {/*
         <Route path="/games" element={<PictureTable />}>

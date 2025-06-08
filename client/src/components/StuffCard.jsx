@@ -1,4 +1,4 @@
-import { Button, Image, Col, Card, Container } from "react-bootstrap";
+import { Image, Card } from "react-bootstrap";
 import {Link} from "react-router";
 import { useState, useEffect } from "react";
 import controllerIcon from "../assets/controller.png"; // Assuming you have a local image for the controller icon
@@ -42,7 +42,7 @@ const StuffCard = (props) => {
             {!status && (
               <>
                 <Card.Body className="meter d-flex justify-content-center align-items-center">
-                  <Link className="no-underline text-dark" to={"/games"}>
+                  <Link className="no-underline text-dark" to={card.URL}>
                     <Card.Text className="meter-value">
                       {card.miseryIndex}
                     </Card.Text>

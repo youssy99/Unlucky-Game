@@ -1,5 +1,6 @@
 import Image from 'react-bootstrap/Image';
 import { Button } from 'react-bootstrap';
+import { LogoutButton } from './AuthComponent';
 const Navbar = (props) => (
   <header>
     <nav className="navbar navbar-dark">
@@ -20,9 +21,7 @@ const Navbar = (props) => (
               Login
             </Button>
           ) : (
-            <Button className="bottoneLogin bg-gradient" href="#">
-              Logout {props.user.username}
-            </Button>
+            <LogoutButton handleLogout={props.handleLogout} user={props.user} />
           )
         ) : (
           <Button className="bottoneLogin bg-gradient" href="/">
