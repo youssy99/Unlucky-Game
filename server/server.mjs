@@ -114,6 +114,11 @@ app.post('/api/games',isLoggedIn, [
     }
   
     const newGame = req.body;
+
+    // Check if the user is trying to add a game for their own user
+    if (req.user.id !== newGame.idUser) {
+      return res.status(403).json({error: 'You can only add games for your own user.'});
+    }
   
     try {
         const id = await addGame(newGame);

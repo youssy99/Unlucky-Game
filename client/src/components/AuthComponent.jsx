@@ -6,14 +6,14 @@ import { Link } from "react-router";
 function LoginForm(props) {
   const navigate = useNavigate();
   const [waiting, setWaiting] = useState(false);
-  const initialState = {
+  const [state, formAction] = useActionState(loginFunction, {
     username: "",
     password: "",
-  };
+  });
   useEffect(() => {
     props.setLoginPage(true); // 👉 attiva quando il componente viene montato
   }, []);
-  const loginFunction = async (prevState, formData) => {
+  async function loginFunction(prevState, formData){
     const credentials = {
       username: formData.get("username"),
       password: formData.get("password"),
@@ -30,7 +30,10 @@ function LoginForm(props) {
         await props.handleLogin(credentials);
         setWaiting(false);
         props.setLoginPage(false);
-        navigate("/"); // Redirect to the games page after successful login
+        if (props.message.msg === "") {
+          navigate("/game");
+        }
+        
     }
     catch (error) {
         setWaiting(false);
@@ -38,10 +41,6 @@ function LoginForm(props) {
     }
 
   };
-  const [state, formAction] = useActionState(
-    loginFunction,
-    initialState
-  );
   return (
     <>
       {waiting && (
@@ -58,7 +57,7 @@ function LoginForm(props) {
               type="text"
               required={true}
               minLength={2}
-              defaultValue={state.username}
+              defaultValue={state?.username}
             ></Form.Control>
           </Form.Group>
           <Form.Group className="mb-3 text-center">
@@ -68,10 +67,10 @@ function LoginForm(props) {
               type="password"
               required={true}
               minLength={8}
-              defaultValue={state.password}
+              defaultValue={state?.password}
             ></Form.Control>
           </Form.Group>
-          {state.error && <Alert variant="secondary">{state.error}</Alert>}
+          {state?.error && <Alert variant="secondary">{state.error}</Alert>}
           {props.message && (
             <Alert
               variant={props.message.type}
