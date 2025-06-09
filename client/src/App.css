@@ -16,7 +16,7 @@ body {
   cursor: pointer;
   font-size: 20px;
   font-weight: bold;
-  width: 10%;
+  min-width: 15%;
   height: 10%;
 }
 .bottoneLogin:hover {

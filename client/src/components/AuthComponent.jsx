@@ -103,7 +103,7 @@ function LogoutButton(props) {
   return (
     <Button
       className="bottoneLogin bg-gradient"
-      href="#"
+      href="/"
       onClick={props.handleLogout}
     >
       Logout {props.user.username}
