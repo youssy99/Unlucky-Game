@@ -108,6 +108,7 @@ app.post('/api/games',isLoggedIn, [
     check('dateTime').notEmpty()
   ], 
     async (req, res) => {
+      console.log("Contenuto della richiesta:", req.body);
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(422).json({errors: errors.array()});
@@ -116,7 +117,9 @@ app.post('/api/games',isLoggedIn, [
     const newGame = req.body;
 
     // Check if the user is trying to add a game for their own user
-    if (req.user.id !== newGame.idUser) {
+    console.log("User ID from request:", req.user.idUser);
+    console.log("New game user ID:", newGame.idUser);
+    if (req.user.idUser !== newGame.idUser) {
       return res.status(403).json({error: 'You can only add games for your own user.'});
     }
   

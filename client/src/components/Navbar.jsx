@@ -1,7 +1,11 @@
 import Image from 'react-bootstrap/Image';
 import { Button } from 'react-bootstrap';
 import { LogoutButton } from './AuthComponent';
-const Navbar = (props) => (
+import { useContext } from "react";
+import { UserContext } from "./UserContext";
+function Navbar(props){
+  const user = useContext(UserContext);
+  return (
   <header>
     <nav className="navbar navbar-dark">
       <div className="container-fluid">
@@ -16,12 +20,12 @@ const Navbar = (props) => (
           Stuff Happens
         </a>
         {!props.loginPage ? (
-          !props.user ? (
+          !user ? (
             <Button className="bottoneLogin bg-gradient" href="/login">
               Login
             </Button>
           ) : (
-            <LogoutButton handleLogout={props.handleLogout} user={props.user} />
+            <LogoutButton handleLogout={props.handleLogout} user={user} />
           )
         ) : (
           <Button className="bottoneLogin bg-gradient" href="/">
@@ -32,4 +36,5 @@ const Navbar = (props) => (
     </nav>
   </header>
 );
+};
   export default Navbar;

@@ -1,4 +1,5 @@
 import { Card, Game } from "./components/index.mjs";
+import dayjs from "dayjs";
 const SERVER_URL = 'http://localhost:3001';
 
 const getRandomCards = async () => {
@@ -50,6 +51,33 @@ const getGamesByUserId = async (userId) => {
     throw new Error("Internal server error");
 }
 
+const createGame = async (userId) => {
+  const now = dayjs().format("YYYY-MM-DDTHH:mm:ss");
+  try {
+    const response = await fetch(`${SERVER_URL}/api/games`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ idUser: userId, dateTime: now }),
+        credentials: 'include',
+    });
+    console.log("Prova 2",response.ok);
+    if (response.ok) {
+      console.log("Prova 3", response);
+      const game = await response.json();
+      return new Game(game.id, game.idUser, game.dateTime);
+    } else if (response.status === 422) {
+      return response.message;
+    } else {
+      const err = await response.json();
+      throw new Error(err.message || "Unknown error");
+    }
+  } catch (error) {
+    throw new Error("Failed to create game");
+  }
+}
+
 const login = async (credentials) => {
     const response = await fetch(`${SERVER_URL}/api/sessions`, {
         method: "POST",
@@ -79,7 +107,7 @@ const getUserInfo = async () => {
       const user = await response.json();
       return user;
     } else if (response.status === 401) {
-      return user.message;
+      return response.message;
     } else {
       const err = await response.json();
       throw new Error(err.message || "Unknown error");
@@ -105,6 +133,7 @@ const API = {
     getGamesByUserId,
     login,
     getUserInfo,
-    logout
+    logout,
+    createGame
 };
 export default API;

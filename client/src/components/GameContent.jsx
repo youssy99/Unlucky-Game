@@ -1,17 +1,33 @@
-import React, { use, useEffect, useState } from 'react';
-import { Container, Row, Col, Button, Stack } from 'react-bootstrap';
+import React, { useEffect, useState } from 'react';
+import { Button, Stack } from 'react-bootstrap';
 import StuffCard from './StuffCard';
 import API from '../API.mjs';
 import { Card } from './index.mjs'; // Assuming Card is exported from index.mjs
 import HeaderComponent from './HeaderComponent';
-function GameContent (){
+import Timer from './Timer';
+import RestrictedIcon from "../assets/restricted.png"; // Assuming you have a local image for the learn icon
+// GameContent.jsx
+import { useContext } from "react";
+import { UserContext } from "./UserContext";
+
+function GameContent (props){
   const [cards, setCards] = useState([]);
   const [card, setCard] = useState(null);
   const [guessCard, setGuessCard] = useState(null);
   const [usedCards, setUsedCards]= useState([]);
   const [buttonDisabled, setButtonDisabled] = useState(true);
+  const [invalidGame, setInvalidGame] = useState(false);
   const [won, setWon] = useState(false);
   const [round, setRound] = useState(1);
+  const [gameId, setGameId] = useState(null);
+  const user = useContext(UserContext);
+  const restrictedCard =
+    {
+      text: "You are not allowed to play this game, return to the home page",
+      imageUrl: RestrictedIcon,
+      miseryIndex: "Home",
+      URL: "/",
+    };
   useEffect(() => {
     const loadCards = async () => {
       let cardList = cards; 
@@ -34,11 +50,32 @@ function GameContent (){
     loadCards();
   }, [cards]);
 
+  useEffect(() => {
+    const initializeGame = async () => {
+      try {
+        if(user === null) {
+          setInvalidGame(true);
+          return;
+        }else{
+          console.log("Creating game for user ID:", user);
+          const game = await API.createGame(user.idUser);
+        }
+      } catch (error) {
+        console.error("Error creating game:", error);
+        return;
+      }
+      setGameId(game.idGame);
+      console.log("Game created with ID:", game.idGame);
+    };
+    initializeGame();
+  }, []);
+
   const fetchNewGuessCard = async () => {
     const card = await API.getRandomCard(usedCards);
     setCard(new Card(card.idCard, card.text, card.imageUrl, "?"));
     setGuessCard(card);
   };
+
   const handleClick = (event) => {
     // Gestione del click sui bottoni per inserire la carta
     const index = parseInt(event.target.id);
@@ -95,50 +132,75 @@ useEffect(() => {
 }, [cards]);
   return (
     <>
-      {won && <HeaderComponent round={round} won={won} />}
-      {!won && round===7 && <HeaderComponent round={round} won={won} />}
-      {buttonDisabled && <HeaderComponent round={round} won={won} />}
-      {guessCard && buttonDisabled && (
-        <Stack
-          direction="horizontal"
-          className="align-items-center justify-content-center mb-4 mt-2"
+      {!invalidGame ? (
+        <>
+          {won && <HeaderComponent round={round} won={won} />}
+          {!won && round === 7 && <HeaderComponent round={round} won={won} />}
+          {buttonDisabled && <HeaderComponent round={round} won={won} />}
+          {guessCard && buttonDisabled && (
+            <Stack
+              direction="horizontal"
+              className="position-relative align-items-center justify-content-center mb-4 mt-2"
+            >
+              <div className="timer">
+                <Timer
+                  round={round}
+                  fetchNewGuessCard={fetchNewGuessCard}
+                  setRound={setRound}
+                  setButtonDisabled={setButtonDisabled}
+                />
+              </div>
+              <StuffCard index={-1} card={card} />
+            </Stack>
+          )}
+          <Stack
+            direction="horizontal"
+            gap={3}
+            className="align-items-center justify-content-center my-3 mt-4"
+          >
+            {buttonDisabled && (
+              <Button
+                className="addCard rounded-circle fw-bold p-3"
+                id="-1"
+                onClick={handleClick}
+              >
+                Put here
+              </Button>
+            )}
+            ;
+            {cards &&
+              cards.map((card, index) => (
+                <React.Fragment key={index}>
+                  <StuffCard index={index} card={card} />
+                  {buttonDisabled && (
+                    <Button
+                      className="addCard rounded-circle fw-bold p-3"
+                      id={index + 1}
+                      onClick={handleClick}
+                    >
+                      {" "}
+                      Put here{" "}
+                    </Button>
+                  )}
+                  ;
+                </React.Fragment>
+              ))}
+          </Stack>
+        </>
+      ) : (
+        <Stack 
+          direction="vertical"
+          className="align-items-center justify-content-center text-light mb-0"
+          style={{ height: '100vh' }}
         >
-          <StuffCard index={-1} card={card} />
+          <StuffCard
+            index={-1}
+            card={restrictedCard}
+            className="justify-content-center"
+          />
         </Stack>
       )}
-      <Stack
-        direction="horizontal"
-        gap={3}
-        className="align-items-center justify-content-center my-3 mt-4"
-      >
-        {buttonDisabled && (
-          <Button
-            className="addCard rounded-circle fw-bold p-3"
-            id="-1"
-            onClick={handleClick}
-          >
-            Put here
-          </Button>
-        )}
-        ;
-        {cards &&
-          cards.map((card, index) => (
-            <React.Fragment key={index}>
-              <StuffCard index={index} card={card} />
-              {buttonDisabled && (
-                <Button
-                  className="addCard rounded-circle fw-bold p-3"
-                  id={index + 1}
-                  onClick={handleClick}
-                >
-                  {" "}
-                  Put here{" "}
-                </Button>
-              )}
-              ;
-            </React.Fragment>
-          ))}
-      </Stack>
+      ;
     </>
   );
 };

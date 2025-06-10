@@ -14,12 +14,14 @@ function HeaderComponent(props) {
       {!props.won && (
         <>
           {props.round === 7 ? (
-          <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
-            You have lost!
-          </h1>
-        ):(<h1 className="fw-bold" style={{ color: "#ffcc00" }}>
-          Round {props.round}
-        </h1>) }
+            <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
+              You lost! Here's the card you guessed, along with the initial one.
+            </h1>
+          ) : (
+            <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
+              Round {props.round}
+            </h1>
+          )}
         </>
       )}
     </Stack>

@@ -178,6 +178,20 @@ td {
   left: 10%;
   right: 10%;
 }
+.meter-red {
+  background-color: red;
+  color: #0d0d0d;
+  text-align: center;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  top:0;
+  position: absolute;
+  bottom: 5%;
+  top: 70%;
+  left: 10%;
+  right: 10%;
+}
 
 .meter:hover {
   background-color: white;
@@ -215,6 +229,71 @@ td {
   color: #0d0d0d;
   transform: scale(1.05);
   box-shadow: 0 0 15px rgba(247, 114, 5, 0.947);
+}
+
+.timer{
+  position: absolute;
+  top: 0;
+  right: 22%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Timer */
+.base-timer {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.base-timer__svg {
+  transform: scaleX(-1);
+}
+
+.base-timer__circle {
+  fill: none;
+  stroke: none;
+}
+
+.base-timer__path-elapsed {
+  stroke-width: 7px;
+  stroke: grey;
+}
+
+.base-timer__path-remaining {
+  stroke-width: 7px;
+  stroke-linecap: round;
+  transform: rotate(90deg);
+  transform-origin: center;
+  transition: 1s linear all;
+  fill-rule: nonzero;
+  stroke: currentColor;
+}
+
+.base-timer__path-remaining.green {
+  color: rgb(65, 184, 131);
+}
+
+.base-timer__path-remaining.orange {
+  color: orange;
+}
+
+.base-timer__path-remaining.red {
+  color: red;
+}
+
+.base-timer__label {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: white;
 }
 
   

@@ -10,7 +10,7 @@ import "./App.css";
 import { useEffect, useState } from "react";
 import API from "./API.mjs";
 import GameContent from "./components/GameContent";
-
+import { UserContext } from "./components/UserContext";
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [loginPage, setLoginPage] = useState(false);
@@ -58,7 +58,8 @@ function App() {
   }
   return (
     <>
-      <Navbar user={user} loginPage={loginPage} handleLogout={handleLogout}/>
+    <UserContext.Provider value={user}>
+      <Navbar loginPage={loginPage} handleLogout={handleLogout}/>
       <Routes>
         <Route path="/" element={<MainContent/>} />
         <Route path="/login" element={loggedIn ?  <Navigate to='/games'/> : <LoginForm handleLogin={handleLogin} message={message} setMessage={setMessage} loginPage={loginPage} setLoginPage={setLoginPage}/>} />
@@ -71,6 +72,7 @@ function App() {
         <Route path="/profile" element={<CaptionTable />}/>
         */}
       </Routes>
+      </UserContext.Provider>
     </>
   );
 }
