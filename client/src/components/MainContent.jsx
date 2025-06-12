@@ -32,7 +32,7 @@ const MainContent = () => {
     className="align-items-center justify-content-center min-vh-100"
   >
     {cardsData.map((card, index) => (
-        <StuffCard index={index} card={card} />
+        <StuffCard key={index} card={card} />
     ))}
   </Stack>
   );    

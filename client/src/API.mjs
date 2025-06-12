@@ -62,9 +62,7 @@ const createGame = async (userId) => {
         body: JSON.stringify({ idUser: userId, dateTime: now }),
         credentials: 'include',
     });
-    console.log("Prova 2",response.ok);
     if (response.ok) {
-      console.log("Prova 3", response);
       const game = await response.json();
       return new Game(game.id, game.idUser, game.dateTime);
     } else if (response.status === 422) {
