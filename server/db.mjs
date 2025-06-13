@@ -12,12 +12,32 @@ const db = new sqlite.Database(
 
 // Insert a new game
 export function addGame(game) {
-  const query = `INSERT INTO Game (idUser, dateTime) VALUES (?, ?)`;
-  db.run(query, [game.idUser, game.dateTime], function (err) {
+  return new Promise((resolve, reject) => {
+    const query = `INSERT INTO Game (idUser, dateTime) VALUES (?, ?)`;
+    db.run(query, [game.idUser, game.dateTime], function (err) {
+      if (err) {
+        console.error("Error during insertion:");
+        console.error("Error during insertion:", err.message);
+        reject(err);
+      } else {
+        console.log("Game inserted with ID:");
+        resolve(this.lastID); // restituisce l'id appena creato
+      }
+    });
+  });
+}
+
+
+// Insert a new game card
+export function addGameCard(idGame,gameCard) {
+  console.log("Adding game card:", gameCard);
+  const query = `INSERT INTO GameCard (idGame, idCard, round, won) VALUES (?, ?, ?, ?)`;  
+  db.run(query, [idGame, gameCard.idCard, gameCard.round, gameCard.won], function (err) {
     if (err) {
       return console.error("Error during insertion:", err.message);
     }
-  });
+  }
+  );
 }
 
 // Get all cards

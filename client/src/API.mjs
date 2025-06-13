@@ -64,7 +64,7 @@ const createGame = async (userId) => {
     });
     if (response.ok) {
       const game = await response.json();
-      return new Game(game.id, game.idUser, game.dateTime);
+      return game.id;
     } else if (response.status === 422) {
       return response.message;
     } else {
@@ -74,6 +74,27 @@ const createGame = async (userId) => {
   } catch (error) {
     throw new Error("Failed to create game");
   }
+}
+
+const addGameCard = async (gameId, userId, cardId, roundCard, wonStatus) => {
+    console.log("Adding card to game:",gameId, userId, cardId, roundCard, wonStatus);
+    const response = await fetch(`${SERVER_URL}/api/games/${gameId}/cards`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ idCard: cardId, idUser: userId, round: roundCard, won: wonStatus }),
+        credentials: 'include',
+    });
+    console.log("Response status:", response.status);
+    if (response.ok) {
+      return true;
+    } else if (response.status === 422) {
+      return response.message;
+    } else {
+      const err = await response.json();
+      throw new Error(err.message || "Unknown error");
+    }
 }
 
 const login = async (credentials) => {
@@ -132,6 +153,7 @@ const API = {
     login,
     getUserInfo,
     logout,
-    createGame
+    createGame,
+    addGameCard
 };
 export default API;

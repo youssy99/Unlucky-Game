@@ -20,11 +20,13 @@ const Timer = (props) => {
 
   useEffect(() => {
     startTimer();
-
     return () => clearInterval(timerInterval.current); // pulizia
   }, []);
 
   useEffect(() => {
+    if (props.newRound) {
+      stopTimer();
+    }else{
     if (timeLeft <= 0) {
         if(round<6){
             props.fetchNewGuessCard();
@@ -33,22 +35,30 @@ const Timer = (props) => {
         }else{
             props.setButtonDisabled(false);
         }
+        setRound((prev) => prev + 1);
         setPrevRound(round);
-        props.setRound((prev) => prev + 1);
-      clearInterval(timerInterval.current); // pulizia
+        clearInterval(timerInterval.current); // pulizia
     }
     if(prevRound !== round) {
+      stopTimer();
       setPrevRound(round);
       setTimeLeft(TIME_LIMIT);
       startTimer();
-      clearInterval(timerInterval.current); // pulizia
     }
-  }, [timeLeft, round]);
+  }
+  }, [timeLeft, round, props.newRound]);
 
   function startTimer() {
     timerInterval.current = setInterval(() => {
       setTimeLeft((prev) => Math.max(prev - 1, 0));
     }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval.current) {
+      clearInterval(timerInterval.current);
+      timerInterval.current = null;
+    }
   }
 
   function formatTime(time) {

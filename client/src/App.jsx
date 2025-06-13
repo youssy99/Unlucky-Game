@@ -39,7 +39,6 @@ function App() {
     try {
       const user = await API.login(credentials);
       setLoggedIn(true);
-      console.log("Login successful handleLogin");
       setMessage({ msg: `Welcome, ${user.username}!`, type: "success" });
       setUser(user);
     }

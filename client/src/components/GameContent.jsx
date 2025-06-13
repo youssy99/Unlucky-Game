@@ -19,6 +19,7 @@ function GameContent (props){
   const [invalidGame, setInvalidGame] = useState(false);
   const [won, setWon] = useState(false);
   const [round, setRound] = useState(1);
+  const [newRound, setNewRound] = useState(false);
   const [gameId, setGameId] = useState(null);
   const [roundMessage, setRoundMessage] = useState("");
   const [messageVariant, setMessageVariant] = useState("danger");
@@ -50,33 +51,43 @@ function GameContent (props){
     };
   useEffect(() => {
     loadCards();
-  }, [cards]);
+  }, []);
 
   const initializeGame = async () => {
-    let game = {};
+    let idGame = {};
     try {
       if (user === null) {
         setInvalidGame(true);
         return;
       } else {
-        game = await API.createGame(user.idUser);
+        idGame = await API.createGame(user.idUser);
       }
     } catch (error) {
       console.error("Error creating game:", error);
       return;
     }
-    setGameId(game.idGame);
+    setGameId(idGame);
   };
 
   useEffect(() => {
     initializeGame();
   }, []);
 
+  useEffect(() => {
+    console.log("Cards:", cards);
+    if (cards.length > 0 && gameId) {
+      cards.forEach((card) =>
+        API.addGameCard(gameId, user.idUser, card.id, round, 0)
+      );
+    }
+  }, [cards, gameId]);
+
   const fetchNewGuessCard = async () => {
     const card = await API.getRandomCard(usedCards);
     setCard(new Card(card.idCard, card.text, card.imageUrl, "?"));
     setGuessCard(card);
   };
+
 
   const handleClick = (event) => {
     // Gestione del click sui bottoni per inserire la carta
@@ -90,7 +101,6 @@ function GameContent (props){
             "You choose the right position for the card, keep going!"
           );
           setMessageVariant("success");
-          setTimeout(() => setRoundMessage(""), 2000); // lo rimuove dopo 2 secondi
           return sorted;
         });
       }else{
@@ -99,8 +109,6 @@ function GameContent (props){
           "You choose the wrong position for the card, try again!"
         );
         setMessageVariant("danger");
-        setTimeout(() => setRoundMessage(""), 2000); // lo rimuove dopo 2 secondi
-        fetchNewGuessCard();
       }
     }else if(index > 0 && index < cards.length) {
       if (guessCard.miseryIndex < cards[index].miseryIndex && guessCard.miseryIndex > cards[index - 1].miseryIndex) {
@@ -111,7 +119,6 @@ function GameContent (props){
             "You choose the right position for the card, keep going!"
           );
           setMessageVariant("success");
-          setTimeout(() => setRoundMessage(""), 2000); // lo rimuove dopo 2 secondi
           return sorted;
         });
       }else{
@@ -120,8 +127,6 @@ function GameContent (props){
           "You choose the wrong position for the card, try again!"
         );
         setMessageVariant("danger");
-        setTimeout(() => setRoundMessage(""), 2000); // lo rimuove dopo 2 secondi
-        fetchNewGuessCard();
       }
     }else{
       if (guessCard.miseryIndex > cards[cards.length - 1].miseryIndex) {
@@ -132,7 +137,6 @@ function GameContent (props){
             "You choose the right position for the card, keep going!"
           );
           setMessageVariant("success");
-          setTimeout(() => setRoundMessage(""), 2000); // lo rimuove dopo 2 secondi
           return sorted;
         });
       }else{
@@ -141,14 +145,24 @@ function GameContent (props){
           "You choose the wrong position for the card, try again!"
         );
         setMessageVariant("danger");
-        setTimeout(() => setRoundMessage(""), 2000); // lo rimuove dopo 2 secondi
-        fetchNewGuessCard();
       }
     }
-    setRound((prevRound) => prevRound + 1);
-    if(round === 6) {
-      setButtonDisabled(false);
-    }
+    setButtonDisabled(false);
+    setNewRound(true);
+}
+const handleNewRound = () => {
+  if(messageVariant === "danger") {
+    fetchNewGuessCard();
+  }else{
+    loadCards();
+  }
+  setRound((prevRound) => prevRound + 1);
+  if (round === 6) {
+    setButtonDisabled(false);
+  }
+  setRoundMessage("");
+  setButtonDisabled(true);
+  setNewRound(false);
 }
 const handleNewGame = () => {
   setCards([]);
@@ -174,8 +188,8 @@ useEffect(() => {
         <>
           {won && <HeaderComponent round={round} won={won} />}
           {!won && round === 7 && <HeaderComponent round={round} won={won} />}
-          {buttonDisabled && <HeaderComponent round={round} won={won} />}
-          {guessCard && buttonDisabled && (
+          {!newRound && buttonDisabled && <HeaderComponent round={round} won={won} />}
+          {guessCard && (
             <Stack
               direction="horizontal"
               className="position-relative align-items-center justify-content-center mb-4 mt-2"
@@ -186,14 +200,16 @@ useEffect(() => {
                   fetchNewGuessCard={fetchNewGuessCard}
                   setRound={setRound}
                   setButtonDisabled={setButtonDisabled}
+                  newRound={newRound}
                 />
               </div>
               <StuffCard index={-1} card={card} />
-              {roundMessage && (
+              {roundMessage && newRound && (
                 <div className="roundMessage">
                   <Alert variant={messageVariant} className="text-center">
                     {roundMessage}
                   </Alert>
+                  <Button className='newGame' onClick={handleNewRound}>Start new round</Button>
                 </div>
               )}
             </Stack>

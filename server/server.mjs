@@ -6,7 +6,7 @@ import cors from 'cors';
 import passport from 'passport';
 import LocalStrategy from 'passport-local';
 import session from 'express-session';
-import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame, getUserByUsername } from './db.mjs';
+import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame, getUserByUsername, addGameCard } from './db.mjs';
 
 // init
 const app = express();
@@ -121,6 +121,7 @@ app.post('/api/games',isLoggedIn, [
     }
   
     try {
+        console.log("New game data:")
         const id = await addGame(newGame);
         res.status(201).location(id).json({id}).end();
     } catch(e) {
@@ -128,6 +129,36 @@ app.post('/api/games',isLoggedIn, [
       res.status(503).json({error: 'Impossible to create a new game.'});
     }
 });
+
+app.post(
+  "/api/games/:idGame/cards",
+  isLoggedIn,
+  async (req, res) => {
+    console.log("Request body:", req.body);
+    const idGame = req.params.idGame;
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(422).json({ errors: errors.array() });
+    }
+
+    const newCard = req.body;
+    if (req.user.idUser !== newCard.idUser) {
+      return res
+        .status(403)
+        .json({ error: "You can only add cards for your own user." });
+    }
+
+    try {
+      const id = await addGameCard(idGame,newCard);
+      res.status(201).location(id).json({ id }).end();
+    } catch (e) {
+      console.error(`ERROR: ${e.message}`);
+      res
+        .status(503)
+        .json({ error: "Impossible to create a new card for the game." });
+    }
+  }
+);
 
 
 app.post('/api/sessions', passport.authenticate('local'), function(req, res) {
