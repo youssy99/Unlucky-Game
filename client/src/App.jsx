@@ -10,6 +10,7 @@ import "./App.css";
 import { useEffect, useState } from "react";
 import API from "./API.mjs";
 import GameContent from "./components/GameContent";
+import GameTable from "./components/GameTable";
 import { UserContext } from "./components/UserContext";
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -57,20 +58,36 @@ function App() {
   }
   return (
     <>
-    <UserContext.Provider value={user}>
-      <Navbar loginPage={loginPage} handleLogout={handleLogout}/>
-      <Routes>
-        <Route path="/" element={<MainContent/>} />
-        <Route path="/login" element={loggedIn ?  <Navigate to='/games'/> : <LoginForm handleLogin={handleLogin} message={message} setMessage={setMessage} loginPage={loginPage} setLoginPage={setLoginPage}/>} />
-        <Route path="/games" element={<GameContent/>}></Route>
-        {/*
+      <UserContext.Provider value={user}>
+        <Navbar loginPage={loginPage} handleLogout={handleLogout} />
+        <Routes>
+          <Route path="/" element={<MainContent />} />
+          <Route
+            path="/login"
+            element={
+              loggedIn ? (
+                <Navigate to="/games" />
+              ) : (
+                <LoginForm
+                  handleLogin={handleLogin}
+                  message={message}
+                  setMessage={setMessage}
+                  loginPage={loginPage}
+                  setLoginPage={setLoginPage}
+                />
+              )
+            }
+          />
+          <Route path="/games" element={<GameContent />}></Route>
+          <Route path="/profile" element={<GameTable loggedIn={loggedIn} />} />
+          {/*
         <Route path="/games" element={<PictureTable />}>
           <Route path="/demo" element={<PictureForm />} />
           <Route path="/howToPlay" element={<PictureForm />} />
         </Route>
-        <Route path="/profile" element={<CaptionTable />}/>
+        
         */}
-      </Routes>
+        </Routes>
       </UserContext.Provider>
     </>
   );

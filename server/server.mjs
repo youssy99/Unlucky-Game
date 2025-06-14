@@ -86,7 +86,7 @@ app.post("/api/cards/random", (req, res) => {
 
 // GET /api/games/user/:idUser
 app.get('/api/games/user/:idUser',isLoggedIn, (req, res) => {
-    const userId = req.params.userId;
+    const userId = req.params.idUser;
     allGamesByUserId(userId)
         .then(games => res.json(games))
         .catch(() => res.status(500).end());
@@ -121,11 +121,9 @@ app.post('/api/games',isLoggedIn, [
     }
   
     try {
-        console.log("New game data:")
         const id = await addGame(newGame);
         res.status(201).location(id).json({id}).end();
     } catch(e) {
-      console.error(`ERROR: ${e.message}`);
       res.status(503).json({error: 'Impossible to create a new game.'});
     }
 });
@@ -134,7 +132,6 @@ app.post(
   "/api/games/:idGame/cards",
   isLoggedIn,
   async (req, res) => {
-    console.log("Request body:", req.body);
     const idGame = req.params.idGame;
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -178,6 +175,7 @@ app.get('/api/sessions/current', (req, res) => {
     }
 }
 );
+
 
 // DELETE /api/sessions/current
 app.delete('/api/sessions/current', (req, res) => {

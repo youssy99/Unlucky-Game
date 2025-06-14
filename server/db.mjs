@@ -16,11 +16,8 @@ export function addGame(game) {
     const query = `INSERT INTO Game (idUser, dateTime) VALUES (?, ?)`;
     db.run(query, [game.idUser, game.dateTime], function (err) {
       if (err) {
-        console.error("Error during insertion:");
-        console.error("Error during insertion:", err.message);
         reject(err);
       } else {
-        console.log("Game inserted with ID:");
         resolve(this.lastID); // restituisce l'id appena creato
       }
     });
@@ -30,7 +27,6 @@ export function addGame(game) {
 
 // Insert a new game card
 export function addGameCard(idGame,gameCard) {
-  console.log("Adding game card:", gameCard);
   const query = `INSERT INTO GameCard (idGame, idCard, round, won) VALUES (?, ?, ?, ?)`;  
   db.run(query, [idGame, gameCard.idCard, gameCard.round, gameCard.won], function (err) {
     if (err) {
@@ -104,9 +100,10 @@ export function allGames() {
 // Get all games by user ID
 export function allGamesByUserId(userId) {
   return new Promise((resolve, reject) => {
-    const sql = "SELECT * FROM Game WHERE idUser=?";
+    const sql = "SELECT G.idGame, GC.round, GC.won, C.text FROM Game G JOIN GameCard GC ON G.idGame = GC.idGame JOIN Card C ON GC.idCard = C.idCard WHERE G.idUser = ? ORDER BY G.dateTime, GC.round";
     db.all(sql, [userId], (err, rows) => {
       if (err) {
+        console.error("Errore SQL:", err.message);
         reject(err);
       }
       resolve(rows);

@@ -329,4 +329,24 @@ td {
   transform: scale(1.05);
   box-shadow: 0 0 15px rgba(247, 114, 5, 0.947);
 }
+
+td,tr {
+  text-align: center;
+  height: 50px;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+.gameTable th {
+	background-color: #ffbe0b; /* sfondo header */
+	color: #0d0d0d; /* colore del testo */
+	text-align: center;
+	width: 25%;
+}
+
+
+.gameTable.table-striped>tbody>tr:nth-child(even)>td{
+	background-color: #ffbe0b;
+	text-align: center;
+  }
+
   

@@ -43,10 +43,13 @@ const getRandomCard = async (excludedIds = []) => {
 
 
 const getGamesByUserId = async (userId) => {
-    const response = await fetch(`${SERVER_URL}/api/games/user/${userId}`);
+    const response = await fetch(`${SERVER_URL}/api/games/user/${userId}`, {
+        method: "GET",
+        credentials: 'include',
+    });
     if (response.ok) {
         const gameJson = await response.json();
-        return gameJson.map(game => new Game(game.id, game.idUser, game.dateTime, game.cards));
+        return gameJson;
     }
     throw new Error("Internal server error");
 }
@@ -77,7 +80,6 @@ const createGame = async (userId) => {
 }
 
 const addGameCard = async (gameId, userId, cardId, roundCard, wonStatus) => {
-    console.log("Adding card to game:",gameId, userId, cardId, roundCard, wonStatus);
     const response = await fetch(`${SERVER_URL}/api/games/${gameId}/cards`, {
         method: "POST",
         headers: {
@@ -86,7 +88,6 @@ const addGameCard = async (gameId, userId, cardId, roundCard, wonStatus) => {
         body: JSON.stringify({ idCard: cardId, idUser: userId, round: roundCard, won: wonStatus }),
         credentials: 'include',
     });
-    console.log("Response status:", response.status);
     if (response.ok) {
       return true;
     } else if (response.status === 422) {
@@ -96,6 +97,7 @@ const addGameCard = async (gameId, userId, cardId, roundCard, wonStatus) => {
       throw new Error(err.message || "Unknown error");
     }
 }
+
 
 const login = async (credentials) => {
     const response = await fetch(`${SERVER_URL}/api/sessions`, {

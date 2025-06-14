@@ -2,7 +2,11 @@ import { Stack } from "react-bootstrap";
 import controllerIcon from "../assets/controller.png"; // Assuming you have a local image for the controller icon
 import tryIcon from "../assets/try.png"; // Assuming you have a local image for the try icon
 import learnIcon from "../assets/learn.png"; // Assuming you have a local image for the learn icon
+import historyIcon from "../assets/history.png"; // Assuming you have a local image for the history icon
 import StuffCard from "./StuffCard";
+import { useContext } from "react";
+import { UserContext } from "./UserContext";
+
 
 const cardsData = [
   {
@@ -24,7 +28,14 @@ const cardsData = [
     URL: "/games/howToPlay",
   },
 ];
+const loggedCard= {
+  text: "View your past games",
+  imageUrl: historyIcon,
+  miseryIndex: "Games",
+  URL: "/profile",
+}
 const MainContent = () => {
+  const user = useContext(UserContext);
   return (
     <Stack
     direction="horizontal"
@@ -34,6 +45,7 @@ const MainContent = () => {
     {cardsData.map((card, index) => (
         <StuffCard key={index} card={card} />
     ))}
+    {user && <StuffCard card={loggedCard} />}
   </Stack>
   );    
 };

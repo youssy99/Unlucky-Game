@@ -1,6 +1,21 @@
 import { Stack } from "react-bootstrap";
 
 function HeaderComponent(props) {
+  if (
+    props.won === -1 &&
+    props.round === -1
+  ) {
+    return (
+      <Stack
+        direction="vertical"
+        className="align-items-center justify-content-center text-light mb-0"
+      >
+        <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
+          You previous game
+        </h1>
+      </Stack>
+    );
+  }
   return (
     <Stack
       direction="vertical"

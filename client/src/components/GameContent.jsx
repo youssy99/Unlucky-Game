@@ -74,7 +74,6 @@ function GameContent (props){
   }, []);
 
   useEffect(() => {
-    console.log("Cards:", cards);
     if (cards.length > 0 && gameId) {
       cards.forEach((card) =>
         API.addGameCard(gameId, user.idUser, card.id, round, 0)
