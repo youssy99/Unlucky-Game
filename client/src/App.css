@@ -306,6 +306,23 @@ td {
   justify-content: center;
 }
 
+.newRound{
+  background-color: #ffcc00;
+  color: #0d0d0d;
+  text-align: center;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  position: absolute;
+  bottom: 20%;
+  top: 60%;
+  left: 40%;
+  right: 40%;
+  bottom:auto;
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
 .newGame{
     background-color: #ffcc00;
     color: #0d0d0d;
@@ -314,10 +331,10 @@ td {
     border: none;
     border-radius: 8px;
     position: absolute;
-    bottom: 20%;
-    top: 70%;
-    left: 40%;
-    right: 40%;
+    bottom: 30%;
+    top: 20%;
+    left: 65%;
+    right: 10%;
     bottom:auto;
     font-size: 2.5rem;
     font-weight: bold;

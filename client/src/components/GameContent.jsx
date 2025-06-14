@@ -148,6 +148,8 @@ function GameContent (props){
     }
     setButtonDisabled(false);
     setNewRound(true);
+    setRound((prevRound) => prevRound + 1);
+    
 }
 const handleNewRound = () => {
   if(messageVariant === "danger") {
@@ -155,10 +157,7 @@ const handleNewRound = () => {
   }else{
     loadCards();
   }
-  setRound((prevRound) => prevRound + 1);
-  if (round === 6) {
-    setButtonDisabled(false);
-  }
+  console.log("Round:", round);
   setRoundMessage("");
   setButtonDisabled(true);
   setNewRound(false);
@@ -186,7 +185,6 @@ useEffect(() => {
       {!invalidGame ? (
         <>
           {won && <HeaderComponent round={round} won={won} />}
-          {!won && round === 7 && <HeaderComponent round={round} won={won} />}
           {!newRound && buttonDisabled && <HeaderComponent round={round} won={won} />}
           {guessCard && (
             <Stack
@@ -203,12 +201,12 @@ useEffect(() => {
                 />
               </div>
               <StuffCard index={-1} card={card} />
-              {roundMessage && newRound && (
+              {roundMessage && newRound  && round<7 && (
                 <div className="roundMessage">
                   <Alert variant={messageVariant} className="text-center">
                     {roundMessage}
                   </Alert>
-                  <Button className='newGame' onClick={handleNewRound}>Start new round</Button>
+                  <Button className='newRound' onClick={handleNewRound}>Start new round</Button>
                 </div>
               )}
             </Stack>
