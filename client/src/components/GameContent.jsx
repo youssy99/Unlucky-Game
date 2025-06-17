@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { Button, Stack, Alert } from 'react-bootstrap';
 import StuffCard from './StuffCard';
 import API from '../API.mjs';
@@ -21,6 +21,8 @@ function GameContent (props){
   const [round, setRound] = useState(1);
   const [newRound, setNewRound] = useState(false);
   const [gameId, setGameId] = useState(null);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [firstGame, setFirstGame] = useState(false);
   const [roundMessage, setRoundMessage] = useState("");
   const [messageVariant, setMessageVariant] = useState("danger");
   const user = useContext(UserContext);
@@ -46,12 +48,26 @@ function GameContent (props){
         ...new Set([...prevUsed, ...cardList.map((c) => c.id)]),
       ]);
       const card = await API.getRandomCard(usedCards);
-      setCard(new Card(card.idCard, card.text, card.imageUrl, "?"));
+      setCard(new Card(card.idCard, card.text, card.imageUrl, card.miseryIndex));
       setGuessCard(card);
     };
-  useEffect(() => {
-    loadCards();
-  }, []);
+
+    const fetchNewGuessCard = async (usedCards) => {
+      const card = await API.getRandomCard(usedCards);
+      setCard(new Card(card.idCard, card.text, card.imageUrl, card.miseryIndex));
+      setGuessCard(card);
+    };
+
+    const getMiseryIndexByCardId = async (cardId) => {
+      try {
+        const miseryIndex = await API.getMiseryIndexByCardId(cardId);
+        return miseryIndex;
+      } catch (error) {
+        console.error("Error fetching misery index:", error);
+        return null;
+      }
+    };
+
 
   const initializeGame = async () => {
     let idGame = {};
@@ -69,9 +85,6 @@ function GameContent (props){
     setGameId(idGame);
   };
 
-  useEffect(() => {
-    initializeGame();
-  }, []);
 
   useEffect(() => {
     if (cards.length > 0 && gameId) {
@@ -81,83 +94,88 @@ function GameContent (props){
     }
   }, [cards, gameId]);
 
-  const fetchNewGuessCard = async () => {
-    const card = await API.getRandomCard(usedCards);
-    setCard(new Card(card.idCard, card.text, card.imageUrl, "?"));
-    setGuessCard(card);
+
+  useEffect(() => {
+    if (gameStarted) {
+      loadCards();
+    }
+  }, [gameStarted,firstGame]);
+
+
+  const handleCorrectGuess = (card) => {
+    setCards((prevCards) => {
+      const updated = [...prevCards, card];
+      const sorted = updated.sort((a, b) => a.miseryIndex - b.miseryIndex);
+      setRoundMessage(
+        "You choose the right position for the card, keep going!"
+      );
+      setMessageVariant("success");
+      return sorted;
+    });
   };
 
+  const handleWrongGuess = (card) => {
+    setUsedCards((prevUsed) => [...new Set([...prevUsed, card.id])]);
+    setRoundMessage("You choose the wrong position for the card, try again!");
+    setMessageVariant("danger");
+  };
 
   const handleClick = (event) => {
-    // Gestione del click sui bottoni per inserire la carta
-    const index = parseInt(event.target.id);
-    if(index ===-1){
-      if(guessCard.miseryIndex < cards[0].miseryIndex){
-        setCards((prevCards) => {
-          const updated = [...prevCards, guessCard];
-          const sorted = updated.sort((a, b) => a.miseryIndex - b.miseryIndex); // ordine crescente
-          setRoundMessage(
-            "You choose the right position for the card, keep going!"
-          );
-          setMessageVariant("success");
-          return sorted;
-        });
-      }else{
-        setUsedCards((prevUsed) => [...new Set([...prevUsed, guessCard.id])]);
-        setRoundMessage(
-          "You choose the wrong position for the card, try again!"
-        );
-        setMessageVariant("danger");
-      }
-    }else if(index > 0 && index < cards.length) {
-      if (guessCard.miseryIndex < cards[index].miseryIndex && guessCard.miseryIndex > cards[index - 1].miseryIndex) {
-        setCards((prevCards) => {
-          const updated = [...prevCards, guessCard];
-          const sorted = updated.sort((a, b) => a.miseryIndex - b.miseryIndex); // ordine crescente
-          setRoundMessage(
-            "You choose the right position for the card, keep going!"
-          );
-          setMessageVariant("success");
-          return sorted;
-        });
-      }else{
-        setUsedCards((prevUsed) => [...new Set([...prevUsed, guessCard.id])]);
-        setRoundMessage(
-          "You choose the wrong position for the card, try again!"
-        );
-        setMessageVariant("danger");
-      }
-    }else{
-      if (guessCard.miseryIndex > cards[cards.length - 1].miseryIndex) {
-        setCards((prevCards) => {
-          const updated = [...prevCards, guessCard];
-          const sorted = updated.sort((a, b) => a.miseryIndex - b.miseryIndex); // ordine crescente
-          setRoundMessage(
-            "You choose the right position for the card, keep going!"
-          );
-          setMessageVariant("success");
-          return sorted;
-        });
-      }else{
-        setUsedCards((prevUsed) => [...new Set([...prevUsed, guessCard.id])]);
-        setRoundMessage(
-          "You choose the wrong position for the card, try again!"
-        );
-        setMessageVariant("danger");
-      }
+    if (round === 6) {
+      setGameStarted(false);
+    } else if (round === 1) {
+      setGameStarted(true);
     }
-    setButtonDisabled(false);
-    setNewRound(true);
-    setRound((prevRound) => prevRound + 1);
-    
-}
+
+    const index = parseInt(event.target.id);
+
+    getMiseryIndexByCardId(guessCard.id).then((misery) => {
+      if (misery === null) {
+        setInvalidGame(true);
+        return;
+      }
+
+      const cardWithMisery = new Card(
+        guessCard.id,
+        guessCard.text,
+        guessCard.imageUrl,
+        misery.miseryIndex
+      );
+
+      setGuessCard(cardWithMisery);
+      setCard(cardWithMisery);
+
+      const guessValue = cardWithMisery.miseryIndex;
+
+      const first = cards[0]?.miseryIndex;
+      const last = cards[cards.length - 1]?.miseryIndex;
+
+      const isCorrect =
+        (index === -1 && guessValue < first) ||
+        (index > 0 &&
+          index < cards.length &&
+          guessValue < cards[index].miseryIndex &&
+          guessValue > cards[index - 1].miseryIndex) ||
+        (index >= cards.length && guessValue > last);
+
+      if (isCorrect) {
+        handleCorrectGuess(cardWithMisery);
+      } else {
+        handleWrongGuess(cardWithMisery);
+      }
+
+      setButtonDisabled(false);
+      setNewRound(true);
+      setRound((prevRound) => prevRound + 1);
+    });
+  };
+  
 const handleNewRound = () => {
   if(messageVariant === "danger") {
     fetchNewGuessCard();
   }else{
     loadCards();
   }
-  console.log("Round:", round);
   setRoundMessage("");
   setButtonDisabled(true);
   setNewRound(false);
@@ -167,12 +185,13 @@ const handleNewGame = () => {
   setGuessCard(null);
   setUsedCards([]);
   setRound(1);
+  setNewRound(false);
   setWon(false);
   setRoundMessage("");
-  fetchNewGuessCard();
   initializeGame();
-  loadCards();
   setButtonDisabled(true);
+  setFirstGame(true);
+  setGameStarted(true);
 };
 useEffect(() => {
   if (cards.length === 6) {
@@ -184,66 +203,89 @@ useEffect(() => {
     <>
       {!invalidGame ? (
         <>
-          {won && <HeaderComponent round={round} won={won} />}
-          {!newRound && buttonDisabled && <HeaderComponent round={round} won={won} />}
-          {guessCard && (
-            <Stack
-              direction="horizontal"
-              className="position-relative align-items-center justify-content-center mb-4 mt-2"
-            >
-              <div className="timer">
-                <Timer
-                  round={round}
-                  fetchNewGuessCard={fetchNewGuessCard}
-                  setRound={setRound}
-                  setButtonDisabled={setButtonDisabled}
-                  newRound={newRound}
-                />
-              </div>
-              <StuffCard index={-1} card={card} />
-              {roundMessage && newRound  && round<7 && (
-                <div className="roundMessage">
-                  <Alert variant={messageVariant} className="text-center">
-                    {roundMessage}
-                  </Alert>
-                  <Button className='newRound' onClick={handleNewRound}>Start new round</Button>
-                </div>
+          {firstGame ? (
+            <>
+              {won && <HeaderComponent round={round} won={won} />}
+              {!won && round===7 && (
+                <HeaderComponent round={round} won={won} />
               )}
+              {!newRound && buttonDisabled && (
+                <HeaderComponent round={round} won={won} />
+              )}
+              {guessCard && (
+                <Stack
+                  direction="horizontal"
+                  className="position-relative align-items-center justify-content-center mb-4 mt-2"
+                >
+                  {round < 7 && !won && (
+                  <div className="timer">
+                    <Timer
+                      round={round}
+                      fetchNewGuessCard={fetchNewGuessCard}
+                      setRound={setRound}
+                      setButtonDisabled={setButtonDisabled}
+                      newRound={newRound}
+                    />
+                  </div>
+                  )}
+                  {round <7 && !won && (
+                  <StuffCard index={-1} card={card} />
+                  )}
+                  {roundMessage && newRound && round < 7 && (
+                    <div className="roundMessage">
+                      <Alert variant={messageVariant} className="text-center">
+                        {roundMessage}
+                      </Alert>
+                      {round < 7 && (
+                      <Button className="newRound" onClick={handleNewRound}>
+                        Start a new round
+                      </Button>
+                      )}
+                    </div>
+                  )}
+                </Stack>
+              )}
+              <Stack
+                direction="horizontal"
+                gap={3}
+                className="align-items-center justify-content-center my-3 mt-4"
+              >
+                {buttonDisabled && (
+                  <Button className="addCard" id="-1" onClick={handleClick}>
+                    Put here
+                  </Button>
+                )}
+                ;
+                {cards &&
+                  cards.map((card, index) => (
+                    <React.Fragment key={index}>
+                      <StuffCard index={index} card={card} />
+                      {buttonDisabled && (
+                        <Button
+                          className="addCard"
+                          id={index + 1}
+                          onClick={handleClick}
+                        >
+                          {" "}
+                          Put here{" "}
+                        </Button>
+                      )}
+                      ;
+                    </React.Fragment>
+                  ))}
+              </Stack>
+            </>
+          ) : (
+            <Stack
+              direction="vertical"
+              className="align-items-center justify-content-center text-light mb-0"
+              style={{ height: "100vh" }}
+            >
+              <Button className="newGame" onClick={handleNewGame}>
+                Start a New Game
+              </Button>
             </Stack>
           )}
-          <Stack
-            direction="horizontal"
-            gap={3}
-            className="align-items-center justify-content-center my-3 mt-4"
-          >
-            {buttonDisabled && (
-              <Button
-                className="addCard rounded-circle fw-bold p-3"
-                id="-1"
-                onClick={handleClick}
-              >
-                Put here
-              </Button>
-            )}
-            ;
-            {cards &&
-              cards.map((card, index) => (
-                <React.Fragment key={index}>
-                  <StuffCard index={index} card={card} />
-                  {buttonDisabled && (
-                    <Button
-                      className="addCard rounded-circle fw-bold p-3"
-                      id={index + 1}
-                      onClick={handleClick}
-                    >
-                      {" "}
-                      Put here{" "}
-                    </Button>
-                  )}
-                  ;
-                </React.Fragment>
-              ))}
-          </Stack>
         </>
       ) : (
         <Stack
@@ -259,8 +301,16 @@ useEffect(() => {
         </Stack>
       )}
       ;
-      {won && <Button className='newGame' onClick={handleNewGame} round={round} won={won}>New game</Button>}
-      {!won && round === 7 && <Button className='newGame' onClick={handleNewGame} round={round} won={won} >New game</Button>}
+      {won && (
+        <Button className="newGame2" onClick={handleNewGame}>
+          Start a New Game
+        </Button>
+      )}
+      {!won && round==7 && (
+        <Button className="newGame2" onClick={handleNewGame}>
+          Start a New Game
+        </Button>
+      )}
     </>
   );
 };

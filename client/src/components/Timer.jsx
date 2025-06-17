@@ -30,12 +30,10 @@ const Timer = (props) => {
     if (timeLeft <= 0) {
         if(round<6){
             props.fetchNewGuessCard();
-            setTimeLeft(TIME_LIMIT);
-            startTimer();
         }else{
             props.setButtonDisabled(false);
         }
-        setRound((prev) => prev + 1);
+        props.setRound((prev) => prev + 1);
         setPrevRound(round);
         clearInterval(timerInterval.current); // pulizia
     }

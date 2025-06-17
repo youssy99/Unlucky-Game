@@ -6,7 +6,7 @@ import cors from 'cors';
 import passport from 'passport';
 import LocalStrategy from 'passport-local';
 import session from 'express-session';
-import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame, getUserByUsername, addGameCard } from './db.mjs';
+import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame, getUserByUsername, addGameCard, getMiseryIndexByCardId } from './db.mjs';
 
 // init
 const app = express();
@@ -65,22 +65,42 @@ app.get('/api/cards', (req, res) => {
     allCards().then(cards => res.json(cards)).catch(() => res.status(500).end());
 }
 );
-
-
 // GET /api/cards/random3Cards
 app.get('/api/cards/random3Cards', (req, res) => {
-    getRandomCards()
-      .then((cards) => res.json(cards))
-      .catch(() => res.status(500).end());
+  getRandomCards()
+    .then((cards) => res.json(cards))
+    .catch(() => res.status(500).end());
 }
 );
+
+app.get('/api/cards/:idCard', (req, res) => {
+    const idCard = req.params.idCard;
+    getMiseryIndexByCardId(idCard)
+        .then(miseryIndex => {
+            if (miseryIndex === null) {
+                return res.status(404).json({error: 'Card not found'});
+            }
+            res.json({ miseryIndex: miseryIndex.miseryIndex });
+        }
+        )
+        .catch(() => res.status(500).end());
+}
+);
+
+
+
 
 // GET /api/cards/random
 app.post("/api/cards/random", (req, res) => {
   // Leggi la query string 'exclude', che conterrà gli ID separati da virgola
   let excludeIds = req.body.exclude || [];
   getRandomCard(excludeIds)
-    .then(card => res.json(card))
+    .then(card => {
+      if(card){
+        card.miseryIndex = "?"; // Imposta il miseryIndex a "?" per la visualizzazione
+      }
+      res.json(card);
+    })
     .catch(() => res.status(500).end());
 });
 

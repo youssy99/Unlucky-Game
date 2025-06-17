@@ -98,6 +98,15 @@ const addGameCard = async (gameId, userId, cardId, roundCard, wonStatus) => {
     }
 }
 
+const getMiseryIndexByCardId = async (cardId) => {
+    const response = await fetch(`${SERVER_URL}/api/cards/${cardId}`);
+    if (response.ok) {
+      const miseryIndex = await response.json();
+      return miseryIndex;
+    }
+    throw new Error("Internal server error");
+}
+
 
 const login = async (credentials) => {
     const response = await fetch(`${SERVER_URL}/api/sessions`, {
@@ -151,6 +160,7 @@ const logout = async () => {
 const API = {
     getRandomCards,
     getRandomCard,
+    getMiseryIndexByCardId,
     getGamesByUserId,
     login,
     getUserInfo,

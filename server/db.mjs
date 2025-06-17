@@ -124,6 +124,22 @@ export function gameById(gameId) {
   });
 }
 
+// Get misery index by card ID
+export function getMiseryIndexByCardId(cardId) {
+  return new Promise((resolve, reject) => {
+    const sql = "SELECT miseryIndex FROM Card WHERE idCard=?";
+    db.get(sql, [cardId], (err, row) => {
+      if (err) {
+        reject(err);
+      } else if (row === undefined) {
+        resolve(null); // Card not found
+      } else {
+        resolve(row);
+      }
+    });
+  });
+}
+
 // Get user by username and password
 export function getUserByUsername(username, password) {
   return new Promise((resolve, reject) => {

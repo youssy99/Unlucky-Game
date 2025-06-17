@@ -66,7 +66,7 @@ function App() {
             path="/login"
             element={
               loggedIn ? (
-                <Navigate to="/games" />
+                <Navigate to="/" />
               ) : (
                 <LoginForm
                   handleLogin={handleLogin}

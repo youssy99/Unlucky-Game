@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import controllerIcon from "../assets/controller.png"; // Assuming you have a local image for the controller icon
 import tryIcon from "../assets/try.png"; // Assuming you have a local image for the try icon
 import learnIcon from "../assets/learn.png"; // Assuming you have a local image for the learn icon
-import historyIcon from "../assets/history.png"; // Assuming you have a local image for the history icon
+import profileIcon from "../assets/profile.png"; // Assuming you have a local image for the history icon
 import restrictedIcon from "../assets/restricted.png"; // Assuming you have a local image for the restricted icon
 const StuffCard = (props) => {
   const [status,setStatus] = useState(true);
@@ -15,7 +15,7 @@ const StuffCard = (props) => {
       card.imageUrl === tryIcon ||
       card.imageUrl === learnIcon ||
       card.imageUrl === restrictedIcon ||
-      card.imageUrl === historyIcon
+      card.imageUrl === profileIcon
     ) {
       setStatus(false);
     } else {
