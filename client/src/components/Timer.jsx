@@ -16,6 +16,7 @@ const Timer = (props) => {
   const [prevRound, setPrevRound] = useState(1);
   const round= props.round;
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
+  const [oneTime, setOneTime] = useState(true);
   const timerInterval = useRef(null);
 
   useEffect(() => {
@@ -33,11 +34,17 @@ const Timer = (props) => {
         }else{
             props.setButtonDisabled(false);
         }
-        props.setRound((prev) => prev + 1);
-        setPrevRound(round);
-        clearInterval(timerInterval.current); // pulizia
+        if(oneTime){
+          props.setFailedGame((prev) => prev + 1);
+          props.setRound((prev) => prev + 1);
+          setPrevRound(round);
+          clearInterval(timerInterval.current);
+          setOneTime(false);
+        }else{
+          setOneTime(true);
+        }
     }
-    if(prevRound !== round) {
+    if(prevRound !== round && props.failedGame!==3) {
       stopTimer();
       setPrevRound(round);
       setTimeLeft(TIME_LIMIT);
@@ -45,6 +52,7 @@ const Timer = (props) => {
     }
   }
   }, [timeLeft, round, props.newRound]);
+
 
   function startTimer() {
     timerInterval.current = setInterval(() => {

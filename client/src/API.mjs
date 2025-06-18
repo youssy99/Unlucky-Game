@@ -1,4 +1,4 @@
-import { Card, Game } from "./components/index.mjs";
+import { Card } from "./components/index.mjs";
 import dayjs from "dayjs";
 const SERVER_URL = 'http://localhost:3001';
 
@@ -54,6 +54,25 @@ const getGamesByUserId = async (userId) => {
     throw new Error("Internal server error");
 }
 
+const updateGame = async (gameId,userId, wonStatus) => {
+  const response = await fetch(`${SERVER_URL}/api/games/${gameId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({idUser: userId ,won: wonStatus }),
+    credentials: 'include',
+  });
+  if (response.ok) {
+    return true;
+  } else if (response.status === 422) {
+    return response.message;
+  } else {
+    const err = await response.json();
+    throw new Error(err.message || "Unknown error");
+  }
+}
+
 const createGame = async (userId) => {
   const now = dayjs().format("YYYY-MM-DDTHH:mm:ss");
   try {
@@ -62,7 +81,7 @@ const createGame = async (userId) => {
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ idUser: userId, dateTime: now }),
+        body: JSON.stringify({ idUser: userId, dateTime: now , won: 0}),
         credentials: 'include',
     });
     if (response.ok) {
@@ -162,6 +181,7 @@ const API = {
     getRandomCard,
     getMiseryIndexByCardId,
     getGamesByUserId,
+    updateGame,
     login,
     getUserInfo,
     logout,

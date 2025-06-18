@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&family=Hanalei+Fill&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Permanent+Marker&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap');
 body {
   background: #1e1e1e;
   overflow: hidden;
@@ -44,41 +45,6 @@ body {
 
 
 
-td {
-	text-align: center;
-}
-
-.table {
-	width: 90%;
-	margin: auto;
-}
-
-.table th{
-	text-align: center;
-	background-color:white;
-	color:black
-}
-
-.table tr{
-	background-color: grey;
-}
-
-.intern{
-	width: 80%;
-	margin: auto;
-}
-
-.intern th{
-	text-align: center;
-	background-color:#33658A;
-	color: white;
-}
-
-.intern tr{
-	background-color: #86BBD8;
-	margin-right: 10px;
-}
-
 .formButton-container {
 	display: flex;
 	justify-content: center; /* centra i bottoni */
@@ -100,9 +66,6 @@ td {
   transform: scale(1.10);
 }
 
-.dropdown-menu {
-    min-width:118px;
-}
 .play {
 	min-width: 20px;
 	max-width: 200px;
@@ -119,11 +82,6 @@ td {
 	font-size: 50px;
 	background-color: red;
 }
-
-
-
-
-
 
 
 /* Carte */
@@ -329,19 +287,19 @@ td {
   box-shadow: 0 0 15px rgba(247, 114, 5, 0.947);
 }
 
-.newGame{
-    background-color: #ffcc00;
-    color: #0d0d0d;
-    text-align: center;
-    padding: 10px;
-    border: none;
-    border-radius: 20px;
-    bottom:auto;
-    font-size: 4rem;
-    font-weight: bold;
+.newGameBase{
+  background-color: #ffcc00;
+  color: #0d0d0d;
+  text-align: center;
+  padding: 10px;
+  border: none;
+  font-size: 4rem;
+  font-weight: bold;
+  border-radius: 30px;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.newGame:hover {
+.newGameBase:hover {
   background-color: white;
   color: #0d0d0d;
   transform: scale(1.05);
@@ -349,45 +307,42 @@ td {
 }
 
 .newGame2{
-  background-color: #ffcc00;
-  color: #0d0d0d;
-  text-align: center;
-  padding: 10px;
-  border: none;
-  border-radius: 30px;
   position: absolute; 
-  bottom: 20%;
+  bottom: auto;
+  top: 30%;
+  left: 65%;
+}
+
+
+.newGame3{
+  position: absolute; 
+  bottom: auto;
   top: 70%;
-  left: 40%;
-  bottom:auto;
-  font-size: 4rem;
-  font-weight: bold;
+  left:35%;
 }
 
-.newGame2:hover {
-background-color: white;
-color: #0d0d0d;
-transform: scale(1.05);
-box-shadow: 0 0 15px rgba(247, 114, 5, 0.947);
+.guide{
+  position: absolute;
+  top: 15%;
+  left: 5%;
+  font-family: "Permanent Marker", cursive;
+  font-weight: 400;
+  font-style: normal;
 }
 
-td,tr {
+
+.largeText{
+  font-size: 2rem;
+}
+
+.centeredText{
   text-align: center;
-  height: 50px;
-  font-weight: bold;
-  font-size: 1.2rem;
-}
-.gameTable th {
-	background-color: #ffbe0b; /* sfondo header */
-	color: #0d0d0d; /* colore del testo */
-	text-align: center;
-	width: 25%;
+  font-size: 1.5rem;
 }
 
-
-.gameTable.table-striped>tbody>tr:nth-child(even)>td{
-	background-color: #ffbe0b;
-	text-align: center;
-  }
-
-  
+.gamesTable{
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+}

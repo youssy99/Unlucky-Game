@@ -25,7 +25,7 @@ const cardsData = [
     text: "Learn how to play",
     imageUrl: learnIcon,
     miseryIndex: "Learn",
-    URL: "/games/howToPlay",
+    URL: "/howToPlay",
   },
 ];
 const loggedCard= {
@@ -34,8 +34,9 @@ const loggedCard= {
   miseryIndex: "Profile",
   URL: "/profile",
 }
-const MainContent = () => {
+const MainContent = (props) => {
   const user = useContext(UserContext);
+  props.setNavbarStatus(true);
   return (
     <Stack
       direction="horizontal"

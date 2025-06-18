@@ -6,7 +6,7 @@
 
 ## React Client Application Routes
 
-- Route `/`: 
+- Route `/`:
   - Page content: Home page of the web application
   - Purpose: This is the main entry point to the web app, from here, users can:
     - Start a demo game (no login required)
@@ -31,7 +31,7 @@
 - Route `*`
   - Page content: Not found page
   - Purpose: Catches all undefined routes and displays a 404 Not Found error page to inform the user that the requested page does not exist.
-  
+
 ## API Server
 
 - GET `/api/cards`
@@ -58,7 +58,9 @@
      ...
    ]
   ```
+
 - GET `api/cards/random`
+
   - Description: On success, returns an array of 3 random cards in JSON format (see below). Otherwise, returns an error message.
   - Request body: None
   - Response codes:
@@ -118,6 +120,7 @@
      ...
    ]
   ```
+
 - GET `/api/games/<idGame>`
 
   - Description: On success, returns an array of all cards associated with the game identified by <idGame>, including the round number (if any) and whether each card was won (0 if the card was won, 1 otherwise). Otherwise, returns an error message.
@@ -151,14 +154,17 @@
   ```
 
 - POST `/api/games`
+
   - Description: On success, create a new game for the user specified by `idUser` in the request body. Otherwise, returns an error message.
   - Request body:
+
   ```
     {
       "idUser": 2,
       "dateTime": "2025-06-20 09:00:00"
     }
   ```
+
   - Response codes:
 
     - `201 Created`
@@ -171,6 +177,7 @@
       - Generic server error.
 
   - Response body: None
+
 - ...
 
 ## Database Tables

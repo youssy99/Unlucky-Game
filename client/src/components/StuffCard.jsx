@@ -42,7 +42,7 @@ const StuffCard = (props) => {
         {status && (
           <>
             <Card.Body className="meter ">
-              <Card.Text className="meter-label">SHIT-O-METRO</Card.Text>
+              <Card.Text className="meter-label">Misery index</Card.Text>
               <Card.Text className="meter-value">{card.miseryIndex}</Card.Text>
             </Card.Body>
           </>
