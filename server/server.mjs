@@ -4,13 +4,15 @@ import { check, validationResult } from 'express-validator';
 import morgan from 'morgan';
 import cors from 'cors';
 import passport from 'passport';
+import dayjs from 'dayjs';
 import LocalStrategy from 'passport-local';
 import session from 'express-session';
-import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame, getUserByUsername, addGameCard, getMiseryIndexByCardId } from './db.mjs';
+import { allCards, getRandomCards, getRandomCard, allGamesByUserId, gameById, addGame, getUserByUsername, addGameCard, getMiseryIndexByCardId, updateGame } from './db.mjs';
 
 // init
 const app = express();
 const PORT = 3001;
+const gameStartTimes = new Map(); // Map to keep track of round start times
 
 // middleware
 app.use(json());
@@ -75,6 +77,15 @@ app.get('/api/cards/random3Cards', (req, res) => {
 
 app.get('/api/cards/:idCard', (req, res) => {
     const idCard = req.params.idCard;
+    const startTime = gameStartTimes.get(Number(idCard));
+    if (!startTime) {
+        return res.status(400).json({ error: "No start time found for game" });
+    }
+    const now = dayjs();
+    const elapsedTime = now.diff(startTime, 'second');
+    if (elapsedTime > 30) {
+        return res.status(400).json({ error: "Time expired" });
+    }
     getMiseryIndexByCardId(idCard)
         .then(miseryIndex => {
             if (miseryIndex === null) {
@@ -97,7 +108,8 @@ app.post("/api/cards/random", (req, res) => {
   getRandomCard(excludeIds)
     .then(card => {
       if(card){
-        card.miseryIndex = "?"; // Imposta il miseryIndex a "?" per la visualizzazione
+        card.miseryIndex = "?"; // set default miseryIndex to "?"
+        gameStartTimes.set(card.idCard, dayjs());
       }
       res.json(card);
     })
@@ -147,6 +159,35 @@ app.post('/api/games',isLoggedIn, [
       res.status(503).json({error: 'Impossible to create a new game.'});
     }
 });
+
+app.patch('/api/games/:idGame', isLoggedIn, [
+  check('won').notEmpty(),
+], async (req, res) => {
+    const idGame = req.params.idGame;
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(422).json({ errors: errors.array() });
+    }
+
+    const gameUpdate = req.body;
+
+    // Check if the user is trying to update a game for their own user
+    if (req.user.idUser !== gameUpdate.idUser) {
+      return res
+        .status(403)
+        .json({ error: "You can only update games for your own user." });
+    }
+
+    try {
+      console.log(`Updating game ${idGame} with won status: ${gameUpdate.won}`);
+      await updateGame(idGame,gameUpdate.won);
+      res.status(204).end();
+    } catch (e) {
+      console.error(`ERROR: ${e.message}`);
+      res.status(503).json({ error: "Impossible to update the game." });
+    }
+}
+);
 
 app.post(
   "/api/games/:idGame/cards",

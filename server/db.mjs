@@ -13,8 +13,8 @@ const db = new sqlite.Database(
 // Insert a new game
 export function addGame(game) {
   return new Promise((resolve, reject) => {
-    const query = `INSERT INTO Game (idUser, dateTime) VALUES (?, ?)`;
-    db.run(query, [game.idUser, game.dateTime], function (err) {
+    const query = `INSERT INTO Game (idUser, dateTime, wonGame) VALUES (?, ?, ?)`;
+    db.run(query, [game.idUser, game.dateTime, game.won], function (err) {
       if (err) {
         reject(err);
       } else {
@@ -27,7 +27,7 @@ export function addGame(game) {
 
 // Insert a new game card
 export function addGameCard(idGame,gameCard) {
-  const query = `INSERT INTO GameCard (idGame, idCard, round, won) VALUES (?, ?, ?, ?)`;  
+  const query = `INSERT OR IGNORE INTO GameCard (idGame, idCard, round, won) VALUES (?, ?, ?, ?)`;  
   db.run(query, [idGame, gameCard.idCard, gameCard.round, gameCard.won], function (err) {
     if (err) {
       return console.error("Error during insertion:", err.message);
@@ -84,12 +84,14 @@ export function getRandomCards() {
   });
 }
 
-// Get all games
-export function allGames() {
+
+// Get all games by user ID
+export function allGamesByUserId(userId) {
   return new Promise((resolve, reject) => {
-    const sql = "SELECT * FROM Game";
-    db.all(sql, [], (err, rows) => {
+    const sql = "SELECT G.idGame, G.wonGame, GC.round, GC.won, C.text FROM Game G JOIN GameCard GC ON G.idGame = GC.idGame JOIN Card C ON GC.idCard = C.idCard WHERE G.idUser = ? ORDER BY G.dateTime, GC.round";
+    db.all(sql, [userId], (err, rows) => {
       if (err) {
+        console.error("Errore SQL:", err.message);
         reject(err);
       }
       resolve(rows);
@@ -97,16 +99,18 @@ export function allGames() {
   });
 }
 
-// Get all games by user ID
-export function allGamesByUserId(userId) {
+export function updateGame(gameId, wonStatus) {
   return new Promise((resolve, reject) => {
-    const sql = "SELECT G.idGame, GC.round, GC.won, C.text FROM Game G JOIN GameCard GC ON G.idGame = GC.idGame JOIN Card C ON GC.idCard = C.idCard WHERE G.idUser = ? ORDER BY G.dateTime, GC.round";
-    db.all(sql, [userId], (err, rows) => {
+    console.log("Updating game with ID:", gameId, "to won status:", wonStatus);
+    const sql = "UPDATE Game SET wonGame = ? WHERE idGame = ?";
+    db.run(sql, [wonStatus, gameId], function (err) {
       if (err) {
+        console.log("Un errore qui");
         console.error("Errore SQL:", err.message);
         reject(err);
+      } else {
+        resolve(this.changes); // restituisce il numero di righe modificate
       }
-      resolve(rows);
     });
   });
 }
