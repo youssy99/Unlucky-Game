@@ -19,10 +19,10 @@
 - Route `/games`
   - Page content: Game page for registered users
   - Purpose: Allows registered users to start and play a full game consisting of at least 3 rounds.
-- Route `/games/howToPlay`
+- Route `/howToPlay`
   - Page content: Instructions page explaining how to play the game
   - Purpose: Displays the game rules to help users understand the game.
-- Route `/session`
+- Route `/login`
   - Page content: Login page containing the login form
   - Purpose: Allows users to enter their credentials and authenticate to access their account.
 - Route `/profile`
@@ -34,32 +34,7 @@
 
 ## API Server
 
-- GET `/api/cards`
-
-  - Description: On success, returns an array of cards in JSON format (see below). Otherwise, returns an error message.
-  - Request body: None
-  - Response codes:
-
-    - `200 Ok`
-      - Successful response with an array of cards.
-    - `500 Internal server error`
-      - Generic server error.
-
-  - Response body:
-
-  ```
-   [
-     {
-       "idCard": 1,
-       "text": "Bad situation example",
-       "imageUrl":"https://cdn.unluckygame.com/images/slipped-on-a-banana-peel.png",
-       "miseryIndex: 17"
-     },
-     ...
-   ]
-  ```
-
-- GET `api/cards/random`
+- GET `api/cards/random3Cards`
 
   - Description: On success, returns an array of 3 random cards in JSON format (see below). Otherwise, returns an error message.
   - Request body: None
@@ -95,6 +70,58 @@
    ]
   ```
 
+  - POST `api/cards/random`
+
+  - Description: On success, returns a single card in JSON format (see below). Otherwise, returns an error message.
+  - Request body:
+
+  ```
+  {
+    "exclude": [1, 5, 7]
+  }
+  ```
+
+  - Response codes:
+
+    - `200 Ok`
+      - Successful response with a single card.
+    - `500 Internal server error`
+      - Generic server error.
+
+  - Response body:
+
+  ```
+     {
+       "idCard": 1,
+       "text": "Bad situation example",
+       "imageUrl":"https://cdn.unluckygame.com/images/slipped-on-a-banana-peel.png",
+       "miseryIndex: 17"
+     }
+  ```
+
+- GET `/api/cards/<idCard>`
+
+  - Description: On success, returns the misery index about card JSON format (see below). Otherwise, returns an error message.
+  - Request body: None
+  - Response codes:
+
+    - `200 Ok`
+      - Successful response with the misery index of a card.
+    - `400 Time expired`
+      - Time elapsed since the card was assigned to the round
+    - `404 Card not found`
+      - No card found with ID: `idCard`
+    - `500 Internal server error`
+      - Generic server error.
+
+  - Response body:
+
+  ```
+     {
+       "miseryIndex: 17"
+     }
+  ```
+
 - GET `/api/games/user/<idUser>`
 
   - Description: On success, returns an array of all games played by the user specified by `<idUser>` in JSON format. Otherwise, returns an error message.
@@ -115,68 +142,98 @@
      {
        "idGame": 1,
        "idUser": 1,
-       "dateTime":"2025-06-20 08:00:00"
+       "dateTime":"2025-06-20 08:00:00",
+       "wonGame": 1
      },
-     ...
-   ]
-  ```
-
-- GET `/api/games/<idGame>`
-
-  - Description: On success, returns an array of all cards associated with the game identified by <idGame>, including the round number (if any) and whether each card was won (0 if the card was won, 1 otherwise). Otherwise, returns an error message.
-  - Request body: None
-  - Response codes:
-
-    - `200 Ok`
-      - Successful response with an array of cards.
-    - `404 Not Found`
-      - Invalid game ID; no game found with `<idGame>`.
-    - `500 Internal server error`
-      - Generic server error.
-
-  - Response body:
-
-  ```
-   [
-     {
-       "idCard":1,
-       "round": NULL,
-       "won": 1
-     },
-     {
-       "idCard":2,
-       "round": 1,
-       "won": 0
-     },
-
      ...
    ]
   ```
 
 - POST `/api/games`
 
-  - Description: On success, create a new game for the user specified by `idUser` in the request body. Otherwise, returns an error message.
+  - Description: On success, creates a new game and returns its unique `idGame`. Otherwise, returns an error message.
   - Request body:
-
-  ```
+    ```
     {
       "idUser": 2,
       "dateTime": "2025-06-20 09:00:00"
     }
+    ```
+
+  ```
+  - Response codes:
+
+    - `201`
+      - New game created successfully.
+    - `403 Wrong user`
+      - The idUser received in the body does not match the idUser of the currently logged-in user.
+    - `422 Unprocessable Entity`
+      - Request body is not valid, Validation error
+    - `503 Internal server error`
+      - Generic server error.
+
+  - Response body: None
+
+  ```
+
+- PATCH `/api/games/<idGame>`
+
+  - Description: Updates the result (`won`) of an existing game identified by `idGame`. On success, returns no content. Otherwise, returns an error message.
+  - Request body:
+    ```
+    {
+    "idUser": 2,
+    "won": 1
+    }
+    ```
+
+  ```
+  - Response codes:
+
+    - `204`
+      - Game updated successfully
+    - `403 Wrong user`
+      - The idUser received in the body does not match the idUser of the currently logged-in user.
+    - `422 Unprocessable Entity`
+      - Request body is not valid, Validation error
+    - `503 Internal server error`
+      - Generic server error.
+
+  - Response body: None
+
+  ```
+
+- POST `/api/games/<idGame>/cards`
+
+  - Description: Adds a new card to the game identified by `idGame`, if the logged-in user matches the idUser in the request body. Otherwise, returns an error message.
+  - Request body:
+
+  ```
+    {
+  "idUser": 2,
+  "idCard": 42,
+  "round": 1,
+  "won": 0
+  }
   ```
 
   - Response codes:
 
     - `201 Created`
-      - Successfully created a new game.
-    - `404 Not Found`
-      - Invalid user ID; no user found with `idUser`.
+      - Card added successfully
+    - `403 Wrong user`
+      - The idUser received in the body does not match the idUser of the currently logged-in user.
     - `422 Unprocessable Entity`
       - Request body is not valid, Validation error
     - `500 Internal server error`
       - Generic server error.
 
-  - Response body: None
+- Response body:
+```
+{
+  "id": <newCardId>
+}
+```
 
 - ...
 
@@ -207,6 +264,7 @@
 | idGame   | INTEGER | PRIMARY KEY, AUTOINCREMENT          |
 | idUser   | INTEGER | NOT NULL, FOREIGN KEY(User.idUsers) |
 | dateTime | TEXT    | NOT NULL                            |
+| wonGame  | INTEGER |                                     |
 
 ### GameCard
 
@@ -220,16 +278,28 @@
 
 ## Main React Components
 
-- `ListOfSomething` (in `List.js`): component purpose and main functionality
-- `GreatButton` (in `GreatButton.js`): component purpose and main functionality
-- ...
+- `GameContent` (in `GameContent.jsx`): is the component responsible for managing the entire game flow — from creating a new game to requesting a card for each new round.
+- `GameTable` (in `GameTable.jsx`): is the component responsible for retrieving game data and organizing it for display in a table format.
+- `GuideComponent` (in `GuideComponent.jsx`): is responsible for rendering the game rules.
+- `LoginForm` (in `AuthComponent.jsx`): handles the authentication logic, specifically user login, including input validation and login request handling.
+- `LogoutButton` (in `AuthComponent.jsx`): Manages user logout by triggering the appropriate logout request.
+- `MainContent` (in `MainContent.jsx`): serves as the homepage, presenting the user with an overview of available actions and navigation options.
+- `StuffCard` (in `StuffCard.jsx`): is responsible for displaying individual cards using a visual layout that resembles the original game design.
+- `Timer` (in `Timer.jsx`): manages the time available to the user during each game round.
 
 (only _main_ components, minor ones may be skipped)
 
 ## Screenshot
 
+![alt text](image.png)
+![alt text](image-2.png)
+![alt text](image-4.png)
+![alt text](image-5.png)
+![alt text](image-6.png)
+![alt text](image-7.png)
+![alt text](image-8.png)
 ![Screenshot](./img/screenshot.jpg)
-
+![alt text](image-9.png)
 ## Users Credentials
 
 - StuffHappen00, password00 (plus any other requested info)

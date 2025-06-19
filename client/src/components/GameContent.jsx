@@ -69,14 +69,14 @@ function GameContent (props){
     const usedIds = [...new Set([...usedCards, ...cardList.map((c) => c.id)])];
     setUsedCards(usedIds);
     const card = await API.getRandomCard(usedIds);
-    setCard(new Card(card.idCard, card.text, card.imageUrl, card.miseryIndex));
+    setCard(new Card(card.id, card.text, card.imageUrl, card.miseryIndex));
     setGuessCard(card);
   };
 
   // function to fetch a new guess card from the API
   const fetchNewGuessCard = async () => {
     const card = await API.getRandomCard(usedCards);
-    setCard(new Card(card.idCard, card.text, card.imageUrl, card.miseryIndex));
+    setCard(new Card(card.id, card.text, card.imageUrl, card.miseryIndex));
     setGuessCard(card);
   };
   // function to get the misery index of a card by its id
@@ -105,7 +105,9 @@ function GameContent (props){
     }
     setGameId(idGame);
   };
-
+  const addGameCard = async (card, round, won) => {
+    API.addGameCard(gameId, user.idUser, card.id, round, won);
+  };
   // useEffect to initialize the game when the component is mounted and there is change in the cards, gameId, or round
   useEffect(() => {
     if(failedGame >= 3 && gameId){
@@ -123,25 +125,26 @@ function GameContent (props){
     if (cards.length > 0 && cards.length<4 && gameId) {
       if(!card){
       cards.forEach((card) =>
-        API.addGameCard(gameId, user.idUser, card.id, round, 0)
+        addGameCard(card, round, 0)
       );
     }else{
       if (cards.map((c) => c.id).includes(card.id)) {
-        API.addGameCard(gameId, user.idUser, card.id, round - 1, 1);
+        addGameCard(card, round-1, 1)
       } else {
-        API.addGameCard(gameId, user.idUser, card.id, round - 1, 0);
+        addGameCard(card, round-1, 0)
       }
     }
     }
     if (cards.length > 3 && gameId) {
       if (cards.map((c) => c.id).includes(card.id)) {
-        API.addGameCard(gameId, user.idUser, card.id, round - 1, 1);
+        addGameCard(card, round-1, 1)
       } else {
-        API.addGameCard(gameId, user.idUser, card.id, round - 1, 0);
+        addGameCard(card, round-1, 0)
       }
       
     }
   }, [cards, gameId,round]);
+
 
   // useEffect to check if the game is won
   useEffect(() => {
@@ -181,6 +184,7 @@ function GameContent (props){
       setMessageVariant("success");
       return sorted;
     });
+    setUsedCards((prevUsed) => [...new Set([...prevUsed, card.id])]);
   };
   // function to handle the wrong guess of a card
   const handleWrongGuess = (card) => {
@@ -317,6 +321,7 @@ function GameContent (props){
                     <div className="timer">
                       <Timer
                         round={round}
+                        nRound={nRound}
                         fetchNewGuessCard={fetchNewGuessCard}
                         setRound={setRound}
                         setButtonDisabled={setButtonDisabled}
@@ -324,6 +329,8 @@ function GameContent (props){
                         failedGame={failedGame}
                         setFailedGame={setFailedGame}
                         setNewRound={setNewRound}
+                        setRoundMessage={setRoundMessage}
+                        setMessageVariant={setMessageVariant}
                       />
                     </div>
                   )}

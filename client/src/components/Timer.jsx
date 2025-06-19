@@ -29,14 +29,13 @@ const Timer = (props) => {
       stopTimer();
     }else{
     if (timeLeft <= 0) {
-        if(round<6){
-            props.fetchNewGuessCard();
-        }else{
-            props.setButtonDisabled(false);
-        }
         if(oneTime){
+          props.setButtonDisabled(false);
+          props.setNewRound(true);
           props.setFailedGame((prev) => prev + 1);
           props.setRound((prev) => prev + 1);
+          props.setRoundMessage("Time's up! You lost this round.");
+          props.setMessageVariant("danger");
           setPrevRound(round);
           clearInterval(timerInterval.current);
           setOneTime(false);

@@ -75,37 +75,13 @@ const isLoggedIn = (req, res, next) => {
 
 /* ROUTE */
 
-// GET /api/cards
-app.get("/api/cards", (req, res) => {
-  allCards()
-    .then((cards) => res.json(cards))
-    .catch(() => res.status(500).end());
-});
+
+
+
 // GET /api/cards/random3Cards
 app.get("/api/cards/random3Cards", (req, res) => {
   getRandomCards()
     .then((cards) => res.json(cards))
-    .catch(() => res.status(500).end());
-});
-
-app.get("/api/cards/:idCard", (req, res) => {
-  const idCard = req.params.idCard;
-  const startTime = gameStartTimes.get(Number(idCard));
-  if (!startTime) {
-    return res.status(400).json({ error: "No start time found for game" });
-  }
-  const now = dayjs();
-  const elapsedTime = now.diff(startTime, "second");
-  if (elapsedTime > 30) {
-    return res.status(400).json({ error: "Time expired" });
-  }
-  getMiseryIndexByCardId(idCard)
-    .then((miseryIndex) => {
-      if (miseryIndex === null) {
-        return res.status(404).json({ error: "Card not found" });
-      }
-      res.json({ miseryIndex: miseryIndex.miseryIndex });
-    })
     .catch(() => res.status(500).end());
 });
 
@@ -124,6 +100,32 @@ app.post("/api/cards/random", (req, res) => {
     .catch(() => res.status(500).end());
 });
 
+
+// GET /api/cards/:idCard
+app.get("/api/cards/:idCard", (req, res) => {
+  const idCard = req.params.idCard;
+  const startTime = gameStartTimes.get(Number(idCard));
+  if (!startTime) {
+    return res.status(400).json({ error: "No start time found for game" });
+  }
+  const now = dayjs();
+  const elapsedTime = now.diff(startTime, "second");
+  if (elapsedTime > 30) {
+    return res.status(400).json({ error: "Time expired" });
+  }
+  getMiseryIndexByCardId(idCard)
+    .then((miseryIndex) => {
+      if (miseryIndex === null) {
+        return res.status(404).json({ error: "Card not found" });
+      }
+      gameStartTimes.delete(Number(idCard)); // remove the start time after fetching misery index
+      res.json({ miseryIndex: miseryIndex.miseryIndex });
+    })
+    .catch(() => res.status(500).end());
+});
+
+
+
 // GET /api/games/user/:idUser
 app.get("/api/games/user/:idUser", isLoggedIn, (req, res) => {
   const userId = req.params.idUser;
@@ -132,13 +134,6 @@ app.get("/api/games/user/:idUser", isLoggedIn, (req, res) => {
     .catch(() => res.status(500).end());
 });
 
-// GET /api/games/:idGame
-app.get("/api/games/:idGame", (req, res) => {
-  const idGame = req.params.idGame;
-  gameById(idGame)
-    .then((game) => res.json(game))
-    .catch(() => res.status(500).end());
-});
 
 // Add a game
 app.post(
