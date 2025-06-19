@@ -49,6 +49,8 @@ function GameTable(props) {
     }, []);
   return (
     <div className="p-3">
+      {numberOfGames >0 ? (
+        <>
       <h2 className="text-center orangeText fw-bold">
         Matches Played: {numberOfGames}{" "}
       </h2>
@@ -65,6 +67,12 @@ function GameTable(props) {
         Defeats: {numberofLosses} ❌
       </h2>
       <HeaderComponent won={-1} round={-1} />
+      </>
+      ): (
+        <h2 className="text-center orangeText fw-bold">
+          No games played yet. Start playing to see your game history!
+        </h2>
+      ) }
       <Accordion defaultActiveKey="" className="gamesTable">
         {Object.entries(games).map(([idGame, gameData]) => {
           const { won, gameCards } = gameData;

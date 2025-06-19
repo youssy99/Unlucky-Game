@@ -44,7 +44,7 @@ function App() {
       setMessage({ msg: `Welcome, ${user.username}!`, type: "success" });
       setUser(user);
     } catch (err) {
-      setMessage({ msg: err, type: "danger" });
+      setMessage({ msg: "Wrong username/password", type: "danger" });
       setLoggedIn(false);
       setUser(null);
     }
