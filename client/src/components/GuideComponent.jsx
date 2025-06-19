@@ -1,5 +1,9 @@
 import { Stack } from 'react-bootstrap';
+import { useEffect } from 'react';
 function GuideComponent() {
+      useEffect(() => {
+        document.body.style.overflow = "auto"; // abilita scroll pagina
+      }, []);
   return (
     <Stack
       gap={4}
