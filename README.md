@@ -302,5 +302,5 @@
 ![alt text](/screenshots/image-9.png)
 ## Users Credentials
 
-- StuffHappen00, password00 (plus any other requested info)
-- Youssy99, password00 (plus any other requested info)
+- StuffHappen00, password00 (No games played)
+- Youssy99, password00 (User that has already played 2 games)
