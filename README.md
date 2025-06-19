@@ -153,6 +153,7 @@
 
   - Description: On success, creates a new game and returns its unique `idGame`. Otherwise, returns an error message.
   - Request body:
+
     ```
     {
       "idUser": 2,
@@ -160,10 +161,9 @@
     }
     ```
 
-  ```
   - Response codes:
 
-    - `201`
+    - `201 Created`
       - New game created successfully.
     - `403 Wrong user`
       - The idUser received in the body does not match the idUser of the currently logged-in user.
@@ -174,12 +174,11 @@
 
   - Response body: None
 
-  ```
-
 - PATCH `/api/games/<idGame>`
 
   - Description: Updates the result (`won`) of an existing game identified by `idGame`. On success, returns no content. Otherwise, returns an error message.
   - Request body:
+
     ```
     {
     "idUser": 2,
@@ -187,7 +186,6 @@
     }
     ```
 
-  ```
   - Response codes:
 
     - `204`
@@ -200,8 +198,6 @@
       - Generic server error.
 
   - Response body: None
-
-  ```
 
 - POST `/api/games/<idGame>/cards`
 
@@ -229,11 +225,72 @@
       - Generic server error.
 
 - Response body:
+
 ```
 {
   "id": <newCardId>
 }
 ```
+
+- POST `/api/sessions`
+
+  - Description: Authenticates the user using local strategy. If authentication succeeds, returns the user's information.
+  - Request body:
+
+  ```
+  {
+  "username": "Youssy99",
+  "password": "password00"
+  }
+  ```
+
+  - Response codes:
+
+    - `201 Created`
+      - Login successful, user authenticated.
+    - `401 Unauthorized`
+      - Authentication failed (invalid credentials).
+
+- Response body:
+
+```
+{
+  "id": 1,
+  "username":"Youssy99"
+}
+```
+
+- GET `/api/sessions/current`
+
+  - Description:Returns information about the currently authenticated user, if any.
+  - Request body: None
+  - Response codes:
+
+    - `200 Ok`
+      - Successful response with an array of games.
+    - `401 Unauthorized`
+      - Authentication failed (invalid credentials).
+
+  - Response body:
+
+  ```
+     {
+       "idUser": 1,
+       "username": "Youssy99"
+     }
+  ```
+
+- DELETE `/api/sessions/current`
+
+  - Description: Logs out the currently authenticated user and ends the session.
+  - Request body: None
+  - Response codes:
+
+    - `200 Ok`
+      - Logout successful.
+
+  - Response body: None
+  ```
 
 - ...
 
@@ -300,6 +357,7 @@
 ![alt text](/screenshots/image-7.png)
 ![alt text](/screenshots/image-8.png)
 ![alt text](/screenshots/image-9.png)
+
 ## Users Credentials
 
 - StuffHappen00, password00 (No games played)
