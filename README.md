@@ -290,9 +290,6 @@
       - Logout successful.
 
   - Response body: None
-  ```
-
-- ...
 
 ## Database Tables
 
