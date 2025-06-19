@@ -1,15 +1,18 @@
 import {Table, Accordion, Badge} from "react-bootstrap";
-import React from "react";
 import {useEffect, useState, useContext} from "react";
 import API from "../API.mjs";
-import {UserContext} from "./UserContext";
 import HeaderComponent from "./HeaderComponent";
-  
+import { UserContext } from "./UserContext";
 
 function GameTable(props) {
-    const [games, setGames] = useState([]);
     const user = useContext(UserContext);
+    const [games, setGames] = useState([]);
+    const [numberOfGames, setNumberOfGames] = useState(0);
+    const [numberOfWins, setNumberOfWins] = useState(0);
+    const [numberofLosses, setNumberOfLosses] = useState(0);
     const getPreviousGame = async () => {
+      let wins = 0;
+      let gamesPlayed = 0;
     if (props.loggedIn === false) {
         return;
     }
@@ -18,6 +21,10 @@ function GameTable(props) {
         const groupedGames = game.reduce((acc, curr) => {
           const gameId = curr.idGame;
           if (!acc[gameId]) {
+            gamesPlayed++;
+            if (curr.wonGame) {
+              wins++;
+            }
             acc[gameId] = {
               won: curr.wonGame,
               gameCards: [],
@@ -28,6 +35,9 @@ function GameTable(props) {
 
           return acc;
         }, {});
+        setNumberOfGames(gamesPlayed);
+        setNumberOfWins(wins);
+        setNumberOfLosses(gamesPlayed - wins);
         
         setGames(groupedGames);
     }
@@ -39,11 +49,25 @@ function GameTable(props) {
     }, []);
   return (
     <div className="p-3">
-      <h2 className="text-center orangeText">Your username: {user.username}</h2>
+      <h2 className="text-center orangeText fw-bold">
+        Matches Played: {numberOfGames}{" "}
+      </h2>
+      <h2
+        className="text-center orangeText fw-bold"
+        style={{ color: "#7ddf64" }}
+      >
+        Victories: {numberOfWins} 🏆
+      </h2>
+      <h2
+        className="text-center orangeText fw-bold"
+        style={{ color: "#d64550" }}
+      >
+        Defeats: {numberofLosses} ❌
+      </h2>
       <HeaderComponent won={-1} round={-1} />
       <Accordion defaultActiveKey="" className="gamesTable">
-        {Object.entries(games).map(([idGame,gameData]) => {
-          const {won, gameCards} = gameData;
+        {Object.entries(games).map(([idGame, gameData]) => {
+          const { won, gameCards } = gameData;
           return (
             <Accordion.Item eventKey={idGame} key={idGame}>
               <Accordion.Header>
@@ -82,7 +106,7 @@ function GameTable(props) {
               </Accordion.Body>
             </Accordion.Item>
           );
-})}
+        })}
       </Accordion>
     </div>
   );

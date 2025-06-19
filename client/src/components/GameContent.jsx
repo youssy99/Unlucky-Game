@@ -2,11 +2,10 @@ import React, { use, useEffect, useState } from 'react';
 import { Button, Stack, Alert } from 'react-bootstrap';
 import StuffCard from './StuffCard';
 import API from '../API.mjs';
-import { Card } from './index.mjs'; // Assuming Card is exported from index.mjs
+import { Card } from './index.mjs';
 import HeaderComponent from './HeaderComponent';
 import Timer from './Timer';
-import RestrictedIcon from "../assets/restricted.png"; // Assuming you have a local image for the learn icon
-// GameContent.jsx
+import RestrictedIcon from "../assets/restricted.png";
 import { useContext } from "react";
 import { UserContext } from "./UserContext";
 
@@ -43,20 +42,20 @@ function GameContent (props){
   );
   // The new game is used to set if the user wants to start a new game
   const [newGame, setNewGame] = useState(false);
-
+  // The failedGame is used to set the number of failed attempts by the user
   const [failedGame, setFailedGame] = useState(0);
-
+  // The successGame is used to set the number of successful attempts by the user
   const [successGame, setSuccessGame] = useState(0);
- // The cardWon is used to set the number of cards won by the user
-  const [cardWon, setCardWon] = useState(0);
   // The user context is used to get the user information
   const user = useContext(UserContext);
+  // If the user is not logged in, the game is invalid
   const restrictedCard = {
     text: "You are not allowed to play this game, return to the home page",
     imageUrl: RestrictedIcon,
     miseryIndex: "Home",
     URL: "/",
   };
+  // function to load the cards from the API
   const loadCards = async () => {
     let cardList = cards;
     if (cards.length === 0) {
@@ -66,8 +65,7 @@ function GameContent (props){
       );
       setCards(sortedCards);
     }
-    //attendo che venga terminata la prima fetch per eseguire la seconda in modo da escludeere le carte generate
-    // dalla scelta della carta random
+    // waiting for the fetch of the first 3 card to be completed before proceeding to fetch the next card
     const usedIds = [...new Set([...usedCards, ...cardList.map((c) => c.id)])];
     setUsedCards(usedIds);
     const card = await API.getRandomCard(usedIds);
@@ -75,12 +73,13 @@ function GameContent (props){
     setGuessCard(card);
   };
 
-  const fetchNewGuessCard = async (usedCards) => {
+  // function to fetch a new guess card from the API
+  const fetchNewGuessCard = async () => {
     const card = await API.getRandomCard(usedCards);
     setCard(new Card(card.idCard, card.text, card.imageUrl, card.miseryIndex));
     setGuessCard(card);
   };
-
+  // function to get the misery index of a card by its id
   const getMiseryIndexByCardId = async (cardId) => {
     try {
       const miseryIndex = await API.getMiseryIndexByCardId(cardId);
@@ -90,7 +89,7 @@ function GameContent (props){
       return null;
     }
   };
-
+  // function to initialize the game by creating a new game in the API
   const initializeGame = async () => {
     let idGame = {};
     try {
@@ -107,6 +106,7 @@ function GameContent (props){
     setGameId(idGame);
   };
 
+  // useEffect to initialize the game when the component is mounted and there is change in the cards, gameId, or round
   useEffect(() => {
     if(failedGame >= 3 && gameId){
         setButtonDisabled(false);
@@ -134,7 +134,6 @@ function GameContent (props){
     }
     }
     if (cards.length > 3 && gameId) {
-      console.log("Adding game cards to the database", card.id);
       if (cards.map((c) => c.id).includes(card.id)) {
         API.addGameCard(gameId, user.idUser, card.id, round - 1, 1);
       } else {
@@ -144,6 +143,7 @@ function GameContent (props){
     }
   }, [cards, gameId,round]);
 
+  // useEffect to check if the game is won
   useEffect(() => {
     if (cards.length === 6 && nRound === 7) {
       setNewRound(false);
@@ -157,6 +157,7 @@ function GameContent (props){
     }
   }, [cards]);
 
+  // useEffect to initialize the game when there is a new game
   useEffect(() => {
     if (gameStarted && newGame) {
       if (nRound === 0) {
@@ -169,6 +170,7 @@ function GameContent (props){
     props.setNavbarStatus(false);
   }, [gameStarted, newGame]);
 
+  // function to handle the correct guess of a card
   const handleCorrectGuess = (card) => {
     setCards((prevCards) => {
       const updated = [...prevCards, card];
@@ -180,13 +182,14 @@ function GameContent (props){
       return sorted;
     });
   };
-
+  // function to handle the wrong guess of a card
   const handleWrongGuess = (card) => {
     setUsedCards((prevUsed) => [...new Set([...prevUsed, card.id])]);
     setRoundMessage("You choose the wrong position for the card, try again!");
     setMessageVariant("danger");
   };
 
+  // function to handle the click on a button to guess a card
   const handleClick = (event) => {
     const index = parseInt(event.target.id);
 
@@ -234,7 +237,7 @@ function GameContent (props){
       setRound((prevRound) => prevRound + 1);
     });
   };
-
+  // function to handle the new round
   const handleNewRound = () => {
     if (messageVariant === "danger") {
       fetchNewGuessCard();
@@ -245,6 +248,8 @@ function GameContent (props){
     setButtonDisabled(true);
     setNewRound(false);
   };
+
+  //function to handle the new game
   const handleNewGame = () => {
     if (nRound === 7 || failedGame === 3) {
       initializeGame();

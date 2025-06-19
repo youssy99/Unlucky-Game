@@ -1,10 +1,10 @@
 import { Stack } from "react-bootstrap";
-import controllerIcon from "../assets/controller.png"; // Assuming you have a local image for the controller icon
-import tryIcon from "../assets/try.png"; // Assuming you have a local image for the try icon
-import learnIcon from "../assets/learn.png"; // Assuming you have a local image for the learn icon
-import profileIcon from "../assets/profile.png"; // Assuming you have a local image for the history icon
+import controllerIcon from "../assets/controller.png"; 
+import tryIcon from "../assets/try.png"; 
+import learnIcon from "../assets/learn.png";
+import profileIcon from "../assets/profile.png";
 import StuffCard from "./StuffCard";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { UserContext } from "./UserContext";
 
 
@@ -36,7 +36,10 @@ const loggedCard= {
 }
 const MainContent = (props) => {
   const user = useContext(UserContext);
-  props.setNavbarStatus(true);
+  useEffect(() => {
+    props.setNavbarStatus(true);
+  }, [props.setNavbarStatus]);
+  
   return (
     <Stack
       direction="horizontal"
@@ -44,19 +47,14 @@ const MainContent = (props) => {
       className="align-items-center justify-content-center min-vh-100"
     >
       {cardsData.map((card, index) => {
-        // Nascondi la demo se l'utente è loggato
         if (user && card.text === "Play a demo game") return null;
-
-        // Nascondi "Start a new game" se l'utente NON è loggato
         if (!user && card.text === "Start a new game") return null;
-
-        // Altrimenti mostra la card
         return <StuffCard key={index} card={card} />;
       })}
 
       {user && <StuffCard card={loggedCard} />}
     </Stack>
-  );    
+  );
 };
 
 export default MainContent;

@@ -82,12 +82,6 @@ function App() {
           <Route path="games/demo" element={<GameContent nRound={2} setNavbarStatus={setNavbarStatus}/>} />
           <Route path="/profile" element={<GameTable loggedIn={loggedIn} />} />
           <Route path="/howToPlay" element={<GuideComponent />} />
-          {/*
-        <Route path="/games" element={<PictureTable />}>
-          <Route path="/howToPlay" element={<PictureForm />} />
-        </Route>
-        
-        */}
         </Routes>
       </UserContext.Provider>
     </>

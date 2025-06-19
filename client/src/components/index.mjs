@@ -12,8 +12,8 @@ function Card(id, text, imageUrl, miseryIndex) {
 }
 
 function Game(idGame, idUser, dateTime) {
-  this.idGame = idGame; //UNIVOCA
-  this.idUser = idUser; //UNIVOCA
+  this.idGame = idGame; 
+  this.idUser = idUser;
   this.dateTime = dayjs(dateTime).format("YYYY-MM-DD HH:mm:ss"); // Formatted date-time
 
   this.toString = () => {
@@ -22,7 +22,7 @@ function Game(idGame, idUser, dateTime) {
 }
 
 function User(email) {
-  this.email = email; //UNIVOCA 
+  this.email = email; 
   this.toString = () => {
     return `email: ${this.email}`;
   };

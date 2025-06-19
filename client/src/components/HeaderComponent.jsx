@@ -1,5 +1,4 @@
 import { Stack } from "react-bootstrap";
-
 function HeaderComponent(props) {
   if (
     props.won === -1 &&
@@ -11,7 +10,7 @@ function HeaderComponent(props) {
         className="align-items-center justify-content-center text-light mb-0"
       >
         <h1 className="fw-bold" style={{ color: "#ffcc00" }}>
-          Your previous games
+          Your game history
         </h1>
       </Stack>
     );

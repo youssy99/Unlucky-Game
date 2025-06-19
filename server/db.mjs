@@ -18,7 +18,7 @@ export function addGame(game) {
       if (err) {
         reject(err);
       } else {
-        resolve(this.lastID); // restituisce l'id appena creato
+        resolve(this.lastID); // returns the ID of the newly inserted game
       }
     });
   });
@@ -49,7 +49,7 @@ export function allCards() {
   });
 }
 
-// Get 1 random card
+// Get a random card
 export function getRandomCard(excludeIds = []) {
   return new Promise((resolve, reject) => {
     let sql;
@@ -101,15 +101,13 @@ export function allGamesByUserId(userId) {
 
 export function updateGame(gameId, wonStatus) {
   return new Promise((resolve, reject) => {
-    console.log("Updating game with ID:", gameId, "to won status:", wonStatus);
     const sql = "UPDATE Game SET wonGame = ? WHERE idGame = ?";
     db.run(sql, [wonStatus, gameId], function (err) {
       if (err) {
-        console.log("Un errore qui");
         console.error("Errore SQL:", err.message);
         reject(err);
       } else {
-        resolve(this.changes); // restituisce il numero di righe modificate
+        resolve(this.changes); // return the number of rows changed
       }
     });
   });

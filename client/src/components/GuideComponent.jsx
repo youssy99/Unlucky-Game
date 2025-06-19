@@ -1,4 +1,3 @@
-import React from 'react';
 import { Stack } from 'react-bootstrap';
 function GuideComponent() {
   return (

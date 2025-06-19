@@ -1,11 +1,11 @@
 import { Image, Card } from "react-bootstrap";
 import {Link} from "react-router";
 import { useState, useEffect } from "react";
-import controllerIcon from "../assets/controller.png"; // Assuming you have a local image for the controller icon
-import tryIcon from "../assets/try.png"; // Assuming you have a local image for the try icon
-import learnIcon from "../assets/learn.png"; // Assuming you have a local image for the learn icon
-import profileIcon from "../assets/profile.png"; // Assuming you have a local image for the history icon
-import restrictedIcon from "../assets/restricted.png"; // Assuming you have a local image for the restricted icon
+import controllerIcon from "../assets/controller.png"; 
+import tryIcon from "../assets/try.png";
+import learnIcon from "../assets/learn.png";
+import profileIcon from "../assets/profile.png"; 
+import restrictedIcon from "../assets/restricted.png";
 const StuffCard = (props) => {
   const [status,setStatus] = useState(true);
   const card = props.card;
