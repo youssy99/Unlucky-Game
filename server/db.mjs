@@ -26,14 +26,36 @@ export function addGame(game) {
 
 
 // Insert a new game card
-export function addGameCard(idGame,gameCard) {
-  const query = `INSERT OR IGNORE INTO GameCard (idGame, idCard, round, won) VALUES (?, ?, ?, ?)`;  
-  db.run(query, [idGame, gameCard.idCard, gameCard.round, gameCard.won], function (err) {
-    if (err) {
-      return console.error("Error during insertion:", err.message);
-    }
-  }
-  );
+export function addGameCard(idGame, gameCard) {
+  return new Promise((resolve, reject) => {
+    const query = `INSERT OR IGNORE INTO GameCard (idGame, idCard, round, won) VALUES (?, ?, ?, ?)`;
+    db.run(
+      query,
+      [idGame, gameCard.idCard, gameCard.round, gameCard.won],
+      function (err) {
+        if (err) {
+          console.error("Error during insertion:", err.message);
+          reject(err);
+        } else {
+          resolve(this.lastID);
+        }
+      }
+    );
+  });
+}
+
+// Get game metadata by ID
+export function getGameById(gameId) {
+  return new Promise((resolve, reject) => {
+    const sql = "SELECT * FROM Game WHERE idGame = ?";
+    db.get(sql, [gameId], (err, row) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(row || null);
+      }
+    });
+  });
 }
 
 // Get all cards

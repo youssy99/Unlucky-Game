@@ -8,11 +8,10 @@ import dayjs from "dayjs";
 import LocalStrategy from "passport-local";
 import session from "express-session";
 import {
-  allCards,
   getRandomCards,
   getRandomCard,
   allGamesByUserId,
-  gameById,
+  getGameById,
   addGame,
   getUserByUsername,
   addGameCard,
@@ -22,8 +21,7 @@ import {
 
 // init
 const app = express();
-const PORT = 3001;
-const gameStartTimes = new Map(); // Map to keep track of round start times
+const PORT = process.env.PORT || 3001;
 
 // middleware
 app.use(json());
@@ -31,7 +29,7 @@ app.use(express.static("public"));
 app.use(morgan("dev"));
 // set up CORS options
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
   optionsSuccessStatus: 200,
   credentials: true, // permette l'invio di cookie e credenziali
 };
@@ -59,7 +57,7 @@ passport.deserializeUser(function (user, cb) {
 
 app.use(
   session({
-    secret: "shh! it's a secret",
+    secret: process.env.SESSION_SECRET || "shh! it's a secret",
     resave: false,
     saveUninitialized: false,
   })
@@ -85,15 +83,17 @@ app.get("/api/cards/random3Cards", (req, res) => {
     .catch(() => res.status(500).end());
 });
 
-// GET /api/cards/random
+// POST /api/cards/random
 app.post("/api/cards/random", (req, res) => {
-  // Leggi la query string 'exclude', che conterrà gli ID separati da virgola
   let excludeIds = req.body.exclude || [];
   getRandomCard(excludeIds)
     .then((card) => {
       if (card) {
         card.miseryIndex = "?"; // set default miseryIndex to "?"
-        gameStartTimes.set(card.idCard, dayjs());
+        if (!req.session.cardTimers) {
+          req.session.cardTimers = {};
+        }
+        req.session.cardTimers[card.idCard] = dayjs().toISOString();
       }
       res.json(card);
     })
@@ -103,14 +103,15 @@ app.post("/api/cards/random", (req, res) => {
 
 // GET /api/cards/:idCard
 app.get("/api/cards/:idCard", (req, res) => {
-  const idCard = req.params.idCard;
-  const startTime = gameStartTimes.get(Number(idCard));
-  if (!startTime) {
+  const idCard = Number(req.params.idCard);
+  const startTimeIso = req.session.cardTimers?.[idCard];
+  if (!startTimeIso) {
     return res.status(400).json({ error: "No start time found for game" });
   }
   const now = dayjs();
-  const elapsedTime = now.diff(startTime, "second");
+  const elapsedTime = now.diff(dayjs(startTimeIso), "second");
   if (elapsedTime > 30) {
+    delete req.session.cardTimers[idCard];
     return res.status(400).json({ error: "Time expired" });
   }
   getMiseryIndexByCardId(idCard)
@@ -118,7 +119,7 @@ app.get("/api/cards/:idCard", (req, res) => {
       if (miseryIndex === null) {
         return res.status(404).json({ error: "Card not found" });
       }
-      gameStartTimes.delete(Number(idCard)); // remove the start time after fetching misery index
+      delete req.session.cardTimers[idCard]; // remove the start time after fetching misery index
       res.json({ miseryIndex: miseryIndex.miseryIndex });
     })
     .catch(() => res.status(500).end());
@@ -128,7 +129,12 @@ app.get("/api/cards/:idCard", (req, res) => {
 
 // GET /api/games/user/:idUser
 app.get("/api/games/user/:idUser", isLoggedIn, (req, res) => {
-  const userId = req.params.idUser;
+  const userId = Number(req.params.idUser);
+  if (userId !== req.user.idUser) {
+    return res
+      .status(403)
+      .json({ error: "You can only view your own games." });
+  }
   allGamesByUserId(userId)
     .then((games) => res.json(games))
     .catch(() => res.status(500).end());
@@ -167,9 +173,9 @@ app.post(
 app.patch(
   "/api/games/:idGame",
   isLoggedIn,
-  [check("won").notEmpty()],
+  [check("won").isInt({ min: 0, max: 1 })],
   async (req, res) => {
-    const idGame = req.params.idGame;
+    const idGame = Number(req.params.idGame);
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(422).json({ errors: errors.array() });
@@ -177,14 +183,17 @@ app.patch(
 
     const gameUpdate = req.body;
 
-    // Check if the user is trying to update a game for their own user
-    if (req.user.idUser !== gameUpdate.idUser) {
-      return res
-        .status(403)
-        .json({ error: "You can only update games for your own user." });
-    }
-
     try {
+      const game = await getGameById(idGame);
+      if (!game) {
+        return res.status(404).json({ error: "Game not found." });
+      }
+      if (game.idUser !== req.user.idUser) {
+        return res
+          .status(403)
+          .json({ error: "You can only update games for your own user." });
+      }
+
       await updateGame(idGame, gameUpdate.won);
       res.status(204).end();
     } catch (e) {
@@ -194,30 +203,43 @@ app.patch(
   }
 );
 
-app.post("/api/games/:idGame/cards", isLoggedIn, async (req, res) => {
-  const idGame = req.params.idGame;
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(422).json({ errors: errors.array() });
-  }
+app.post(
+  "/api/games/:idGame/cards",
+  isLoggedIn,
+  [
+    check("idCard").isInt({ min: 1 }),
+    check("round").isInt({ min: 1 }),
+    check("won").isInt({ min: 0, max: 1 }),
+  ],
+  async (req, res) => {
+    const idGame = Number(req.params.idGame);
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(422).json({ errors: errors.array() });
+    }
 
-  const newCard = req.body;
-  if (req.user.idUser !== newCard.idUser) {
-    return res
-      .status(403)
-      .json({ error: "You can only add cards for your own user." });
-  }
+    const newCard = req.body;
+    try {
+      const game = await getGameById(idGame);
+      if (!game) {
+        return res.status(404).json({ error: "Game not found." });
+      }
+      if (game.idUser !== req.user.idUser) {
+        return res
+          .status(403)
+          .json({ error: "You can only add cards for your own user." });
+      }
 
-  try {
-    const id = await addGameCard(idGame, newCard);
-    res.status(201).location(id).json({ id }).end();
-  } catch (e) {
-    console.error(`ERROR: ${e.message}`);
-    res
-      .status(503)
-      .json({ error: "Impossible to create a new card for the game." });
+      const id = await addGameCard(idGame, newCard);
+      res.status(201).location(String(id)).json({ id }).end();
+    } catch (e) {
+      console.error(`ERROR: ${e.message}`);
+      res
+        .status(503)
+        .json({ error: "Impossible to create a new card for the game." });
+    }
   }
-});
+);
 
 app.post("/api/sessions", passport.authenticate("local"), function (req, res) {
   // Se l'autenticazione ha successo, restituisci le informazioni dell'utente
